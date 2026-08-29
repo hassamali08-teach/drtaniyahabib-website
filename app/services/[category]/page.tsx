@@ -9,6 +9,9 @@ import { categoryPhotos } from "@/lib/data/stock-photos";
 import { getCategoryIcon } from "@/lib/data/category-meta";
 import { FadeIn, StaggerGroup, StaggerItem } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
+import { MotionPress } from "@/components/motion/motion-press";
+import { TreatmentCard } from "@/components/services/treatment-card";
+import { BotanicalSprig } from "@/components/motion/botanical-sprig";
 
 function getCategory(slug: string) {
   return serviceCategories.find((category) => category.slug === slug);
@@ -85,20 +88,24 @@ export default async function ServiceCategoryPage(
             <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
               {category.description}
             </p>
-            <Button
-              size="lg"
-              className="mt-8 cursor-pointer"
-              nativeButton={false}
-              render={<Link href="/appointment" />}
-            >
-              Book a Consultation
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Button>
+            <MotionPress className="mt-8 block w-fit">
+              <Button
+                size="lg"
+                className="cursor-pointer rounded-full px-8"
+                nativeButton={false}
+                render={<Link href="/appointment" />}
+              >
+                Book a Consultation
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Button>
+            </MotionPress>
           </FadeIn>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <section className="relative overflow-hidden">
+        <BotanicalSprig className="pointer-events-none absolute -left-6 top-0 -z-10 hidden h-56 w-32 text-gold/25 lg:block" />
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <FadeIn>
           <h2 className="font-heading text-2xl font-semibold text-foreground sm:text-3xl">
             {category.name} treatment list
@@ -111,24 +118,11 @@ export default async function ServiceCategoryPage(
         <StaggerGroup className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {category.services.map((service) => (
             <StaggerItem key={service.slug}>
-              <div className="flex h-full flex-col rounded-2xl border border-border bg-card p-5 shadow-sm transition-shadow duration-200 hover:shadow-md">
-                <h3 className="font-heading text-base font-semibold text-foreground">
-                  {service.name}
-                </h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-                  {service.description}
-                </p>
-                <Link
-                  href={`/appointment?service=${encodeURIComponent(service.slug)}`}
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-                >
-                  Book this treatment
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
-                </Link>
-              </div>
+              <TreatmentCard service={service} />
             </StaggerItem>
           ))}
         </StaggerGroup>
+        </div>
       </section>
 
       <section className="border-t border-border bg-secondary/40">

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { Menu, Phone } from "lucide-react";
 
@@ -26,12 +27,28 @@ import {
 } from "@/components/ui/navigation-menu";
 import { mainNav, siteConfig } from "@/lib/site-config";
 import { serviceCategories } from "@/lib/data/services";
+import { getCategoryIcon } from "@/lib/data/category-meta";
 import { cn } from "@/lib/utils";
 
-/** Nav label with an animated underline that draws in on hover. */
-function AnimatedNavLabel({ children }: { children: React.ReactNode }) {
+/** Nav label with an animated underline — always shown for the active
+ * page, drawn in on hover for the rest. */
+function AnimatedNavLabel({
+  children,
+  active,
+}: {
+  children: React.ReactNode;
+  active?: boolean;
+}) {
   return (
-    <motion.span initial="rest" whileHover="hover" className="relative inline-flex">
+    <motion.span
+      initial="rest"
+      animate={active ? "hover" : "rest"}
+      whileHover="hover"
+      className={cn(
+        "relative inline-flex",
+        active ? "text-primary" : undefined
+      )}
+    >
       {children}
       <motion.span
         variants={{ rest: { scaleX: 0 }, hover: { scaleX: 1 } }}
@@ -43,17 +60,54 @@ function AnimatedNavLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
+function useScrolled(threshold = 24) {
+  const [scrolled, setScrolled] = React.useState(false);
+  React.useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > threshold);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [threshold]);
+  return scrolled;
+}
+
 export function SiteHeader() {
   const [open, setOpen] = React.useState(false);
+  const pathname = usePathname();
+  const scrolled = useScrolled();
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <motion.header
+      animate={{
+        height: scrolled ? 60 : 72,
+        boxShadow: scrolled
+          ? "0 4px 20px -4px rgb(0 0 0 / 0.08)"
+          : "0 0 0 0 rgb(0 0 0 / 0)",
+      }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      className={cn(
+        "sticky top-0 z-50 w-full border-b backdrop-blur transition-colors duration-300",
+        scrolled
+          ? "border-border/80 bg-background/95"
+          : "border-transparent bg-background/85"
+      )}
+    >
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="flex items-center gap-2.5 font-heading text-lg font-semibold tracking-tight text-foreground"
         >
-          <LogoMark className="size-8 text-sm" />
+          <motion.span
+            animate={{ scale: scrolled ? 0.9 : 1 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <LogoMark className="size-8 text-sm" />
+          </motion.span>
           Dr. Taniya Habib
         </Link>
 
@@ -61,30 +115,42 @@ export function SiteHeader() {
           <NavigationMenuList>
             <NavigationMenuItem>
               <NavigationMenuLink render={<Link href="/" />}>
-                <AnimatedNavLabel>Home</AnimatedNavLabel>
+                <AnimatedNavLabel active={isActive("/")}>Home</AnimatedNavLabel>
               </NavigationMenuLink>
             </NavigationMenuItem>
             <NavigationMenuItem>
-              <NavigationMenuTrigger>Services</NavigationMenuTrigger>
+              <NavigationMenuTrigger>
+                <AnimatedNavLabel active={isActive("/services")}>
+                  Services
+                </AnimatedNavLabel>
+              </NavigationMenuTrigger>
               <NavigationMenuContent>
-                <ul className="grid w-[520px] grid-cols-2 gap-1 p-2">
-                  {serviceCategories.map((category) => (
-                    <li key={category.slug}>
-                      <NavigationMenuLink
-                        render={
-                          <Link
-                            href={`/services/${category.slug}`}
-                            className="block rounded-md p-3 hover:bg-accent hover:text-accent-foreground"
-                          />
-                        }
-                      >
-                        <div className="text-sm font-medium">{category.name}</div>
-                        <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
-                          {category.tagline}
-                        </p>
-                      </NavigationMenuLink>
-                    </li>
-                  ))}
+                <ul className="grid w-[560px] grid-cols-2 gap-1 p-2">
+                  {serviceCategories.map((category) => {
+                    const Icon = getCategoryIcon(category.slug);
+                    return (
+                      <li key={category.slug}>
+                        <NavigationMenuLink
+                          render={
+                            <Link
+                              href={`/services/${category.slug}`}
+                              className="flex items-start gap-3 rounded-md p-3 hover:bg-accent hover:text-accent-foreground"
+                            />
+                          }
+                        >
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent">
+                            <Icon className="size-4 text-accent-foreground" aria-hidden="true" />
+                          </span>
+                          <span>
+                            <span className="text-sm font-medium">{category.name}</span>
+                            <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">
+                              {category.tagline}
+                            </p>
+                          </span>
+                        </NavigationMenuLink>
+                      </li>
+                    );
+                  })}
                   <li className="col-span-2">
                     <NavigationMenuLink
                       render={
@@ -105,7 +171,9 @@ export function SiteHeader() {
               .map((item) => (
                 <NavigationMenuItem key={item.href}>
                   <NavigationMenuLink render={<Link href={item.href} />}>
-                    <AnimatedNavLabel>{item.title}</AnimatedNavLabel>
+                    <AnimatedNavLabel active={isActive(item.href)}>
+                      {item.title}
+                    </AnimatedNavLabel>
                   </NavigationMenuLink>
                 </NavigationMenuItem>
               ))}
@@ -122,7 +190,10 @@ export function SiteHeader() {
           </a>
           <MotionPress>
             <Button
-              className="cursor-pointer rounded-full px-5"
+              className={cn(
+                "cursor-pointer rounded-full",
+                isActive("/appointment") && "ring-2 ring-primary/30"
+              )}
               nativeButton={false}
               render={<Link href="/appointment" />}
             >
@@ -164,7 +235,12 @@ export function SiteHeader() {
                   render={
                     <Link
                       href={item.href}
-                      className="rounded-md px-3 py-2.5 text-base font-medium text-foreground hover:bg-accent hover:text-accent-foreground"
+                      className={cn(
+                        "rounded-md px-3 py-2.5 text-base font-medium hover:bg-accent hover:text-accent-foreground",
+                        isActive(item.href)
+                          ? "bg-accent text-primary"
+                          : "text-foreground"
+                      )}
                     />
                   }
                 >
@@ -176,22 +252,24 @@ export function SiteHeader() {
                 <p className="px-3 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   Browse by category
                 </p>
-                {serviceCategories.map((category) => (
-                  <SheetClose
-                    key={category.slug}
-                    nativeButton={false}
-                    render={
-                      <Link
-                        href={`/services/${category.slug}`}
-                        className={cn(
-                          "block rounded-md px-3 py-2 text-sm text-foreground/90 hover:bg-accent hover:text-accent-foreground"
-                        )}
-                      />
-                    }
-                  >
-                    {category.name}
-                  </SheetClose>
-                ))}
+                {serviceCategories.map((category) => {
+                  const Icon = getCategoryIcon(category.slug);
+                  return (
+                    <SheetClose
+                      key={category.slug}
+                      nativeButton={false}
+                      render={
+                        <Link
+                          href={`/services/${category.slug}`}
+                          className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-foreground/90 hover:bg-accent hover:text-accent-foreground"
+                        />
+                      }
+                    >
+                      <Icon className="size-4 text-primary" aria-hidden="true" />
+                      {category.name}
+                    </SheetClose>
+                  );
+                })}
               </div>
 
               <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
@@ -218,6 +296,6 @@ export function SiteHeader() {
           </SheetContent>
         </Sheet>
       </div>
-    </header>
+    </motion.header>
   );
 }
