@@ -4,6 +4,12 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteMotionConfig } from "@/components/providers/motion-config";
+import { getClinicSettings, getServiceCategories } from "@/lib/db/queries";
+import { siteConfig } from "@/lib/site-config";
+
+// Header/footer pull from the database (services, contact/social links) —
+// revalidate periodically rather than on every request or fully statically.
+export const revalidate = 60;
 
 // Elegant serif matching Dr. Taniya's real Instagram brand headlines.
 const playfair = Playfair_Display({
@@ -28,7 +34,26 @@ export const metadata: Metadata = {
     "Dr. Taniya Habib's aesthetic and dental clinic — premium, physician-led face, body, dental, hair, and skin treatments delivered with care and precision.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const [serviceCategories, settings] = await Promise.all([
+    getServiceCategories(),
+    getClinicSettings(),
+  ]);
+
+  const phone = settings?.phone ?? siteConfig.phone;
+  const phoneHref = settings?.phone
+    ? `tel:${settings.phone.replace(/[^0-9+]/g, "")}`
+    : siteConfig.phoneHref;
+  const whatsappHref = settings?.whatsappPhone
+    ? `https://wa.me/${settings.whatsappPhone.replace(/[^0-9]/g, "")}`
+    : siteConfig.whatsappHref;
+  const email = settings?.email ?? siteConfig.email;
+  const social = {
+    instagram: settings?.instagramUrl || siteConfig.social.instagram,
+    facebook: settings?.facebookUrl || siteConfig.social.facebook,
+    tiktok: settings?.tiktokUrl || siteConfig.social.tiktok,
+  };
+
   return (
     <html
       lang="en"
@@ -44,9 +69,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         suppressHydrationWarning
       >
         <SiteMotionConfig>
-          <SiteHeader />
+          <SiteHeader
+            serviceCategories={serviceCategories}
+            phone={phone}
+            phoneHref={phoneHref}
+          />
           <main className="flex-1">{children}</main>
-          <SiteFooter />
+          <SiteFooter
+            serviceCategories={serviceCategories}
+            phone={phone}
+            phoneHref={phoneHref}
+            whatsappHref={whatsappHref}
+            email={email}
+            social={social}
+          />
         </SiteMotionConfig>
       </body>
     </html>

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,8 +23,10 @@ import {
   appointmentSchema,
   type AppointmentFormValues,
 } from "@/lib/validation/appointment-schema";
-import { serviceCategories, allServices } from "@/lib/data/services";
-import { timeSlots } from "@/lib/data/time-slots";
+import type {
+  PublicServiceCategory,
+  PublicTimeSlot,
+} from "@/lib/db/queries";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -50,6 +52,8 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 }
 
 export type BookingFormProps = {
+  serviceCategories: PublicServiceCategory[];
+  timeSlots: PublicTimeSlot[];
   /** Pre-select a service, e.g. arriving from a "Book this treatment" link. */
   defaultServiceSlug?: string;
   className?: string;
@@ -57,14 +61,26 @@ export type BookingFormProps = {
 
 /**
  * Reusable appointment booking form. Fields: name, email, phone, WhatsApp,
- * preferred time slot, and service (grouped by category). Fully validated
- * client-side with zod — submission is a placeholder simulation until the
- * backend/CRM phase wires up real lead capture.
+ * preferred time slot, and service (grouped by category, loaded from the
+ * database so it stays in sync with the dashboard). Validated client-side
+ * with zod and submits to /api/leads, which re-validates server-side,
+ * rate-limits by IP, and writes a real Lead row.
  */
-export function BookingForm({ defaultServiceSlug, className }: BookingFormProps) {
-  const [status, setStatus] = React.useState<"idle" | "submitting" | "success">(
-    "idle"
+export function BookingForm({
+  serviceCategories,
+  timeSlots,
+  defaultServiceSlug,
+  className,
+}: BookingFormProps) {
+  const allServices = React.useMemo(
+    () => serviceCategories.flatMap((c) => c.services),
+    [serviceCategories]
   );
+
+  const [status, setStatus] = React.useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
   const {
     register,
@@ -82,26 +98,46 @@ export function BookingForm({ defaultServiceSlug, className }: BookingFormProps)
       serviceSlug: defaultServiceSlug ?? "",
       timeSlot: "",
       message: "",
+      company: "",
     },
   });
 
   async function onSubmit(values: AppointmentFormValues) {
     setStatus("submitting");
-    // TODO(backend phase): send `values` to the leads API / database once
-    // the CRM is built. For now this only simulates a submission so the
-    // form's UX can be reviewed end-to-end — nothing is sent anywhere yet.
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    console.log("[booking-form] placeholder submission (not sent anywhere):", values);
-    setStatus("success");
-    reset({
-      name: "",
-      email: "",
-      phone: "",
-      whatsapp: "",
-      serviceSlug: "",
-      timeSlot: "",
-      message: "",
-    });
+    setErrorMessage(null);
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setErrorMessage(
+          data?.error ?? "Something went wrong. Please try again."
+        );
+        setStatus("error");
+        return;
+      }
+
+      setStatus("success");
+      reset({
+        name: "",
+        email: "",
+        phone: "",
+        whatsapp: "",
+        serviceSlug: "",
+        timeSlot: "",
+        message: "",
+        company: "",
+      });
+    } catch {
+      setErrorMessage(
+        "We couldn't reach the server. Check your connection and try again."
+      );
+      setStatus("error");
+    }
   }
 
   if (status === "success") {
@@ -150,6 +186,33 @@ export function BookingForm({ defaultServiceSlug, className }: BookingFormProps)
         className
       )}
     >
+      {/* Honeypot — hidden from sighted users and excluded from tab order.
+          Real users never fill this in; bots that fill every field do. */}
+      <div className="absolute -left-[9999px] top-auto size-px overflow-hidden">
+        <label htmlFor="company">Company</label>
+        <input
+          id="company"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          {...register("company")}
+        />
+      </div>
+
+      <AnimatePresence initial={false}>
+        {status === "error" && errorMessage && (
+          <motion.div
+            initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+            animate={{ opacity: 1, height: "auto", marginBottom: 20 }}
+            exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+            className="flex items-start gap-2.5 overflow-hidden rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+          >
+            <AlertCircle className="size-4 shrink-0 translate-y-0.5" aria-hidden="true" />
+            {errorMessage}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <Label htmlFor="name">

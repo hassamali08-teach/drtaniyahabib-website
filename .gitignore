@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Claude Code local tooling (bundled skills, not project source)
 /.claude/skills/
+
+.vercel
+.env*

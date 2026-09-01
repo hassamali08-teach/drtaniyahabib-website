@@ -1,0 +1,118 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { formatPKR, startOfDay, startOfWeek, startOfMonth } from "@/lib/dashboard-utils";
+import { getRevenueSummary, getPaymentsInRange } from "@/lib/db/revenue-queries";
+import { RevenueSummaryCards } from "@/components/dashboard/revenue-summary-cards";
+
+export const metadata: Metadata = {
+  title: "Revenue",
+  robots: { index: false, follow: false },
+};
+
+const RANGE_OPTIONS = [
+  { value: "day", label: "Today" },
+  { value: "week", label: "This week" },
+  { value: "month", label: "This month" },
+] as const;
+
+export default async function RevenuePage(props: PageProps<"/dashboard/revenue">) {
+  const searchParams = await props.searchParams;
+  const range = typeof searchParams?.range === "string" ? searchParams.range : "day";
+
+  const now = new Date();
+  const from =
+    range === "week" ? startOfWeek(now) : range === "month" ? startOfMonth(now) : startOfDay(now);
+
+  const [summary, payments] = await Promise.all([
+    getRevenueSummary(now),
+    getPaymentsInRange(from, now),
+  ]);
+
+  const total = payments.reduce((sum, p) => sum + p.amount, 0);
+
+  return (
+    <div className="max-w-4xl">
+      <h1 className="font-heading text-2xl font-semibold text-foreground">Revenue</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Totals are calculated automatically from recorded payments.
+      </p>
+
+      <div className="mt-6">
+        <RevenueSummaryCards summary={summary} />
+      </div>
+
+      <div className="mt-8 flex items-center gap-1 border-b border-border">
+        {RANGE_OPTIONS.map((opt) => (
+          <Link
+            key={opt.value}
+            href={`/dashboard/revenue?range=${opt.value}`}
+            className={`border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
+              range === opt.value
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {opt.label}
+          </Link>
+        ))}
+      </div>
+
+      <div className="mt-4 flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">
+          {payments.length} payment{payments.length === 1 ? "" : "s"} in this range
+        </p>
+        <p className="font-heading text-lg font-semibold text-foreground">
+          {formatPKR(total)}
+        </p>
+      </div>
+
+      <div className="mt-3 overflow-x-auto rounded-2xl border border-border bg-card">
+        <table className="w-full min-w-[560px] text-sm">
+          <thead>
+            <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <th className="px-4 py-3">Date</th>
+              <th className="px-4 py-3">Patient</th>
+              <th className="px-4 py-3">Treatment</th>
+              <th className="px-4 py-3">Method</th>
+              <th className="px-4 py-3 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {payments.length === 0 && (
+              <tr>
+                <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
+                  No payments in this range.
+                </td>
+              </tr>
+            )}
+            {payments.map((p) => (
+              <tr key={p.id} className="border-b border-border last:border-0">
+                <td className="px-4 py-3 text-muted-foreground">
+                  {p.date.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                </td>
+                <td className="px-4 py-3 text-foreground">
+                  <Link
+                    href={`/dashboard/patients/${p.patient.id}`}
+                    className="hover:text-primary hover:underline"
+                  >
+                    {p.patient.name}
+                  </Link>
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {p.treatment?.service.name ?? "—"}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground capitalize">
+                  {p.method.toLowerCase()}
+                </td>
+                <td className="px-4 py-3 text-right font-medium text-foreground">
+                  {formatPKR(p.amount)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

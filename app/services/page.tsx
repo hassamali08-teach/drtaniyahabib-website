@@ -4,6 +4,9 @@ import { FadeIn } from "@/components/motion/fade-in";
 import { BotanicalSprig } from "@/components/motion/botanical-sprig";
 import { ServiceCategoryGrid } from "@/components/services/category-grid";
 import { BookConsultationCard } from "@/components/services/book-consultation-card";
+import { getServiceCategories } from "@/lib/db/queries";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Services",
@@ -11,7 +14,9 @@ export const metadata: Metadata = {
     "Explore all treatments at Dr. Taniya Habib's clinic — Face, Body, Dental, Hair, and Skin, delivered under one roof by a physician-led team.",
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const serviceCategories = await getServiceCategories();
+
   return (
     <>
       <section className="relative overflow-hidden border-b border-border bg-secondary/40">
@@ -34,7 +39,7 @@ export default function ServicesPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <ServiceCategoryGrid />
+        <ServiceCategoryGrid serviceCategories={serviceCategories} />
         <BookConsultationCard className="mt-14" />
       </section>
     </>

@@ -5,6 +5,9 @@ import { FadeIn } from "@/components/motion/fade-in";
 import { BotanicalSprig } from "@/components/motion/botanical-sprig";
 import { BookingForm } from "@/components/appointment/booking-form";
 import { siteConfig } from "@/lib/site-config";
+import { getServiceCategories, getTimeSlots } from "@/lib/db/queries";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Book an Appointment",
@@ -37,6 +40,11 @@ export default async function AppointmentPage(
   const serviceParam = searchParams?.service;
   const defaultServiceSlug =
     typeof serviceParam === "string" ? serviceParam : undefined;
+
+  const [serviceCategories, timeSlots] = await Promise.all([
+    getServiceCategories(),
+    getTimeSlots(),
+  ]);
 
   return (
     <>
@@ -113,7 +121,11 @@ export default async function AppointmentPage(
           </div>
 
           <FadeIn delay={0.1}>
-            <BookingForm defaultServiceSlug={defaultServiceSlug} />
+            <BookingForm
+              serviceCategories={serviceCategories}
+              timeSlots={timeSlots}
+              defaultServiceSlug={defaultServiceSlug}
+            />
           </FadeIn>
         </div>
       </section>

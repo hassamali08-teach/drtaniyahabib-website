@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ChevronRight } from "lucide-react";
 
-import { serviceCategories } from "@/lib/data/services";
 import { categoryPhotos } from "@/lib/data/stock-photos";
 import { getCategoryIcon } from "@/lib/data/category-meta";
 import { FadeIn, StaggerGroup, StaggerItem } from "@/components/motion/fade-in";
@@ -12,20 +11,18 @@ import { Button } from "@/components/ui/button";
 import { MotionPress } from "@/components/motion/motion-press";
 import { TreatmentCard } from "@/components/services/treatment-card";
 import { BotanicalSprig } from "@/components/motion/botanical-sprig";
+import { getServiceCategories, getServiceCategory } from "@/lib/db/queries";
 
-function getCategory(slug: string) {
-  return serviceCategories.find((category) => category.slug === slug);
-}
-
-export function generateStaticParams() {
-  return serviceCategories.map((category) => ({ category: category.slug }));
-}
+// Categories are dashboard-editable now, so this page renders dynamically
+// (with periodic revalidation) instead of being statically generated at
+// build time — that way new/edited categories show up without a rebuild.
+export const revalidate = 60;
 
 export async function generateMetadata(
   props: PageProps<"/services/[category]">
 ): Promise<Metadata> {
   const { category: slug } = await props.params;
-  const category = getCategory(slug);
+  const category = await getServiceCategory(slug);
   if (!category) return {};
 
   return {
@@ -38,12 +35,15 @@ export default async function ServiceCategoryPage(
   props: PageProps<"/services/[category]">
 ) {
   const { category: slug } = await props.params;
-  const category = getCategory(slug);
+  const [category, allCategories] = await Promise.all([
+    getServiceCategory(slug),
+    getServiceCategories(),
+  ]);
   if (!category) notFound();
 
   const Icon = getCategoryIcon(category.slug);
   const photo = categoryPhotos[category.slug];
-  const otherCategories = serviceCategories.filter((c) => c.slug !== category.slug);
+  const otherCategories = allCategories.filter((c) => c.slug !== category.slug);
 
   return (
     <>

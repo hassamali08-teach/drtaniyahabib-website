@@ -5,14 +5,26 @@ import { ServicesOverview } from "@/components/home/services-overview";
 import { WhyDoctor } from "@/components/home/why-doctor";
 import { Testimonials } from "@/components/home/testimonials";
 import { CtaBanner } from "@/components/home/cta-banner";
+import { getServiceCategories } from "@/lib/db/queries";
 
-export default function Home() {
+export const revalidate = 60;
+
+export default async function Home() {
+  const serviceCategories = await getServiceCategories();
+  const serviceCount = serviceCategories.reduce(
+    (total, category) => total + category.services.length,
+    0
+  );
+
   return (
     <>
       <Hero />
       <MarqueeTicker />
-      <ProofStrip />
-      <ServicesOverview />
+      <ProofStrip
+        categoryCount={serviceCategories.length}
+        serviceCount={serviceCount}
+      />
+      <ServicesOverview serviceCategories={serviceCategories} />
       <WhyDoctor />
       <Testimonials />
       <CtaBanner />

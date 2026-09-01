@@ -25,10 +25,10 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
-import { mainNav, siteConfig } from "@/lib/site-config";
-import { serviceCategories } from "@/lib/data/services";
+import { mainNav } from "@/lib/site-config";
 import { getCategoryIcon } from "@/lib/data/category-meta";
 import { cn } from "@/lib/utils";
+import type { PublicServiceCategory } from "@/lib/db/queries";
 
 /** Nav label with an animated underline — always shown for the active
  * page, drawn in on hover for the rest. */
@@ -73,7 +73,13 @@ function useScrolled(threshold = 24) {
   return scrolled;
 }
 
-export function SiteHeader() {
+export type SiteHeaderProps = {
+  serviceCategories: PublicServiceCategory[];
+  phone: string;
+  phoneHref: string;
+};
+
+export function SiteHeader({ serviceCategories, phone, phoneHref }: SiteHeaderProps) {
   const [open, setOpen] = React.useState(false);
   const pathname = usePathname();
   const scrolled = useScrolled();
@@ -182,11 +188,11 @@ export function SiteHeader() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <a
-            href={siteConfig.phoneHref}
+            href={phoneHref}
             className="flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
           >
             <Phone className="size-4" aria-hidden="true" />
-            {siteConfig.phone}
+            {phone}
           </a>
           <MotionPress>
             <Button
@@ -274,11 +280,11 @@ export function SiteHeader() {
 
               <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
                 <a
-                  href={siteConfig.phoneHref}
+                  href={phoneHref}
                   className="flex items-center gap-2 text-sm font-medium text-foreground"
                 >
                   <Phone className="size-4" aria-hidden="true" />
-                  {siteConfig.phone}
+                  {phone}
                 </a>
                 <SheetClose
                   nativeButton={false}

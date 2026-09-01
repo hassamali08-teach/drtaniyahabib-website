@@ -1,0 +1,327 @@
+// Dr. Taniya Habib Clinic — database schema
+// See design-system/dr-taniya-habib-clinic/MASTER.md for the site-wide
+// design system this backend supports.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Auth / Staff
+// ---------------------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STAFF)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assignedLeads Lead[]     @relation("AssignedLeads")
+  notes         LeadNote[]
+
+  treatmentsPerformed PatientTreatment[]
+  attendance          StaffAttendance[]
+  leaves              StaffLeave[]
+
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------------
+// Leads / CRM
+// ---------------------------------------------------------------------------
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model Lead {
+  id          String     @id @default(cuid())
+  name        String
+  email       String
+  phone       String
+  whatsapp    String
+  serviceSlug String
+  // Snapshot of the service/category name at submission time, so a lead
+  // stays readable even if the service is later renamed or deactivated.
+  serviceName String
+  categoryName String?
+  timeSlot    String
+  message     String?
+  status      LeadStatus @default(NEW)
+
+  assignedToId String?
+  assignedTo   User?   @relation("AssignedLeads", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  notes LeadNote[]
+
+  // Set once a lead physically visits and is converted via the "Convert to
+  // Patient" action on the lead detail page — avoids re-entering their info.
+  patient Patient?
+
+  // Spam/rate-limit auditing — not displayed to staff.
+  ipAddress String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([serviceSlug])
+  @@index([createdAt])
+  @@index([ipAddress, createdAt])
+  @@map("leads")
+}
+
+model LeadNote {
+  id     String @id @default(cuid())
+  leadId String
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([leadId])
+  @@map("lead_notes")
+}
+
+// ---------------------------------------------------------------------------
+// Services (dashboard-editable — replaces the old hardcoded taxonomy)
+// ---------------------------------------------------------------------------
+
+model ServiceCategory {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  tagline     String?
+  description String?
+  sortOrder   Int     @default(0)
+  active      Boolean @default(true)
+
+  services Service[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("service_categories")
+}
+
+model Service {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  description String
+  sortOrder   Int     @default(0)
+  active      Boolean @default(true)
+
+  categoryId String
+  category   ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  treatments PatientTreatment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@map("services")
+}
+
+// ---------------------------------------------------------------------------
+// Appointment settings (dashboard-editable)
+// ---------------------------------------------------------------------------
+
+model TimeSlotOption {
+  id        String  @id @default(cuid())
+  value     String  @unique // e.g. "morning" — stored on Lead.timeSlot
+  label     String // "Morning"
+  timeRange String // "9am – 12pm"
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+
+  @@map("time_slot_options")
+}
+
+// Singleton row (id = "default") holding clinic-wide settings editable
+// from the dashboard: working hours and public contact/social links.
+model ClinicSettings {
+  id String @id @default("default")
+
+  workingDays String[] // e.g. ["Mon","Tue","Wed","Thu","Fri","Sat"]
+  openTime    String? // "09:00"
+  closeTime   String? // "20:00"
+
+  phone         String?
+  whatsappPhone String?
+  email         String?
+  instagramUrl  String?
+  facebookUrl   String?
+  tiktokUrl     String?
+
+  updatedAt DateTime @updatedAt
+
+  @@map("clinic_settings")
+}
+
+// ---------------------------------------------------------------------------
+// Patients — clinic management (extends the CRM once a lead walks in)
+// ---------------------------------------------------------------------------
+
+model Patient {
+  id    String  @id @default(cuid())
+  name  String
+  age   Int?
+  phone String
+
+  // Set when this patient started as a website lead — optional because
+  // walk-in/phone patients can be added directly without a Lead.
+  leadId String? @unique
+  lead   Lead?   @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  // Long-form consultation/treatment notes — edited on their own dedicated
+  // page in the dashboard rather than a small inline textarea.
+  notes String?
+
+  treatments PatientTreatment[]
+  followUps  FollowUp[]
+  payments   Payment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([phone])
+  @@index([createdAt])
+  @@map("patients")
+}
+
+model PatientTreatment {
+  id String @id @default(cuid())
+
+  patientId String
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  performedAt DateTime
+  notes       String?
+
+  performedById String
+  performedBy   User   @relation(fields: [performedById], references: [id], onDelete: Restrict)
+
+  followUps FollowUp[]
+  payments  Payment[]
+
+  createdAt DateTime @default(now())
+
+  @@index([patientId])
+  @@index([performedAt])
+  @@map("patient_treatments")
+}
+
+model FollowUp {
+  id String @id @default(cuid())
+
+  patientId String
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  // "First Follow-up", "Second Follow-up", etc. — computed automatically
+  // from the patient's existing follow-up count when created, never typed
+  // in by staff. See lib/actions/patients.ts#addFollowUp.
+  sequenceNumber Int
+
+  date  DateTime
+  notes String?
+
+  treatmentId String?
+  treatment   PatientTreatment? @relation(fields: [treatmentId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([patientId])
+  @@map("follow_ups")
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  ONLINE
+}
+
+model Payment {
+  id String @id @default(cuid())
+
+  patientId String
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  treatmentId String?
+  treatment   PatientTreatment? @relation(fields: [treatmentId], references: [id], onDelete: SetNull)
+
+  // Whole-currency-unit amount (PKR) — kept as a plain Int to avoid
+  // floating point issues; the clinic doesn't deal in sub-unit amounts.
+  amount Int
+  method PaymentMethod
+  date   DateTime
+
+  createdAt DateTime @default(now())
+
+  @@index([patientId])
+  @@index([date])
+  @@map("payments")
+}
+
+// ---------------------------------------------------------------------------
+// Staff attendance & leave
+// ---------------------------------------------------------------------------
+
+model StaffAttendance {
+  id String @id @default(cuid())
+
+  staffId String
+  staff   User   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  // Normalized to midnight — one row per staff member per calendar day.
+  date DateTime
+
+  checkIn  DateTime?
+  checkOut DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@unique([staffId, date])
+  @@index([date])
+  @@map("staff_attendance")
+}
+
+model StaffLeave {
+  id String @id @default(cuid())
+
+  staffId String
+  staff   User   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  startDate DateTime
+  endDate   DateTime
+  reason    String?
+
+  createdAt DateTime @default(now())
+
+  @@index([staffId])
+  @@map("staff_leaves")
+}

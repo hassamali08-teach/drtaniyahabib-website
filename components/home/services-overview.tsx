@@ -5,15 +5,19 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 
-import { serviceCategories } from "@/lib/data/services";
 import { categoryPhotos } from "@/lib/data/stock-photos";
 import { categoryIcons } from "@/lib/data/category-meta";
 import { FadeIn, StaggerGroup, StaggerItem } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
+import type { PublicServiceCategory } from "@/lib/db/queries";
 
 const MotionLink = motion.create(Link);
 
-export function ServicesOverview() {
+export function ServicesOverview({
+  serviceCategories,
+}: {
+  serviceCategories: PublicServiceCategory[];
+}) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
       <FadeIn className="mx-auto max-w-2xl text-center">

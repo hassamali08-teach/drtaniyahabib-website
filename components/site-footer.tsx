@@ -2,16 +2,36 @@ import Link from "next/link";
 import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 import { mainNav, siteConfig } from "@/lib/site-config";
-import { serviceCategories } from "@/lib/data/services";
 import { LogoMark } from "@/components/logo-mark";
+import type { PublicServiceCategory } from "@/lib/db/queries";
 
-const socialLinks = [
-  { label: "Instagram", href: siteConfig.social.instagram },
-  { label: "Facebook", href: siteConfig.social.facebook },
-  { label: "TikTok", href: siteConfig.social.tiktok },
-];
+export type SiteFooterProps = {
+  serviceCategories: PublicServiceCategory[];
+  phone: string;
+  phoneHref: string;
+  whatsappHref: string;
+  email: string;
+  social: {
+    instagram: string;
+    facebook: string;
+    tiktok: string;
+  };
+};
 
-export function SiteFooter() {
+export function SiteFooter({
+  serviceCategories,
+  phone,
+  phoneHref,
+  whatsappHref,
+  email,
+  social,
+}: SiteFooterProps) {
+  const socialLinks = [
+    { label: "Instagram", href: social.instagram },
+    { label: "Facebook", href: social.facebook },
+    { label: "TikTok", href: social.tiktok },
+  ];
+
   return (
     <footer className="border-t border-border bg-secondary/40">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -27,7 +47,7 @@ export function SiteFooter() {
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
               {siteConfig.description}
             </p>
-            {/* PLACEHOLDER — hrefs are "#" until real social profile URLs are provided */}
+            {/* Social links are dashboard-editable; "#" means not set yet. */}
             <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
               {socialLinks.map((link) => (
                 <a
@@ -87,16 +107,16 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-3">
               <li>
                 <a
-                  href={siteConfig.phoneHref}
+                  href={phoneHref}
                   className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"
                 >
                   <Phone className="size-4 shrink-0" aria-hidden="true" />
-                  {siteConfig.phone}
+                  {phone}
                 </a>
               </li>
               <li>
                 <a
-                  href={siteConfig.whatsappHref}
+                  href={whatsappHref}
                   target="_blank"
                   rel="noreferrer noopener"
                   className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"
@@ -107,11 +127,11 @@ export function SiteFooter() {
               </li>
               <li>
                 <a
-                  href={`mailto:${siteConfig.email}`}
+                  href={`mailto:${email}`}
                   className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"
                 >
                   <Mail className="size-4 shrink-0" aria-hidden="true" />
-                  {siteConfig.email}
+                  {email}
                 </a>
               </li>
               <li className="flex items-start gap-2 text-sm text-muted-foreground">

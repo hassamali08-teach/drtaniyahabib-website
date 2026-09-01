@@ -5,14 +5,18 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
-import { serviceCategories } from "@/lib/data/services";
 import { categoryPhotos } from "@/lib/data/stock-photos";
 import { getCategoryIcon } from "@/lib/data/category-meta";
 import { StaggerGroup, StaggerItem } from "@/components/motion/fade-in";
+import type { PublicServiceCategory } from "@/lib/db/queries";
 
 const MotionLink = motion.create(Link);
 
-export function ServiceCategoryGrid() {
+export function ServiceCategoryGrid({
+  serviceCategories,
+}: {
+  serviceCategories: PublicServiceCategory[];
+}) {
   return (
     <StaggerGroup className="grid grid-cols-1 gap-6 sm:grid-cols-2">
       {serviceCategories.map((category) => {
