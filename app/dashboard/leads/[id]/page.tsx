@@ -6,6 +6,8 @@ import { prisma } from "@/lib/db/prisma";
 import { LeadDetailPanel } from "@/components/dashboard/lead-detail-panel";
 import { LeadStatusBadge } from "@/components/dashboard/status-badge";
 import { ConvertToPatientButton } from "@/components/dashboard/convert-to-patient-button";
+import { ScheduleLeadButton } from "@/components/dashboard/schedule-lead-button";
+import { toDateInput, toTimeInput } from "@/lib/dashboard-utils";
 
 export const metadata = {
   robots: { index: false, follow: false },
@@ -25,6 +27,7 @@ export default async function LeadDetailPage(
           include: { author: { select: { name: true } } },
         },
         patient: { select: { id: true } },
+        appointment: { select: { id: true } },
       },
     }),
     prisma.user.findMany({
@@ -64,8 +67,15 @@ export default async function LeadDetailPage(
             })}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <LeadStatusBadge status={lead.status} />
+          <ScheduleLeadButton
+            leadId={lead.id}
+            timeSlotHint={lead.timeSlot}
+            defaultDate={toDateInput(new Date())}
+            defaultTime={toTimeInput(new Date())}
+            existingAppointmentId={lead.appointment?.id}
+          />
           <ConvertToPatientButton
             leadId={lead.id}
             existingPatientId={lead.patient?.id}

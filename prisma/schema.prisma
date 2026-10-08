@@ -32,9 +32,10 @@ model User {
   assignedLeads Lead[]     @relation("AssignedLeads")
   notes         LeadNote[]
 
-  treatmentsPerformed PatientTreatment[]
-  attendance          StaffAttendance[]
-  leaves              StaffLeave[]
+  treatmentsPerformed  PatientTreatment[]
+  attendance           StaffAttendance[]
+  leaves               StaffLeave[]
+  assignedAppointments Appointment[]      @relation("AssignedAppointments")
 
   @@map("users")
 }
@@ -52,19 +53,19 @@ enum LeadStatus {
 }
 
 model Lead {
-  id          String     @id @default(cuid())
-  name        String
-  email       String
-  phone       String
-  whatsapp    String
-  serviceSlug String
+  id           String     @id @default(cuid())
+  name         String
+  email        String
+  phone        String
+  whatsapp     String
+  serviceSlug  String
   // Snapshot of the service/category name at submission time, so a lead
   // stays readable even if the service is later renamed or deactivated.
-  serviceName String
+  serviceName  String
   categoryName String?
-  timeSlot    String
-  message     String?
-  status      LeadStatus @default(NEW)
+  timeSlot     String
+  message      String?
+  status       LeadStatus @default(NEW)
 
   assignedToId String?
   assignedTo   User?   @relation("AssignedLeads", fields: [assignedToId], references: [id], onDelete: SetNull)
@@ -73,7 +74,8 @@ model Lead {
 
   // Set once a lead physically visits and is converted via the "Convert to
   // Patient" action on the lead detail page — avoids re-entering their info.
-  patient Patient?
+  patient     Patient?
+  appointment Appointment?
 
   // Spam/rate-limit auditing — not displayed to staff.
   ipAddress String?
@@ -135,7 +137,9 @@ model Service {
   categoryId String
   category   ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
-  treatments PatientTreatment[]
+  treatments        PatientTreatment[]
+  appointments      Appointment[]
+  appointmentAddOns AppointmentAddOn[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -185,7 +189,7 @@ model ClinicSettings {
 // ---------------------------------------------------------------------------
 
 model Patient {
-  id    String  @id @default(cuid())
+  id    String @id @default(cuid())
   name  String
   age   Int?
   phone String
@@ -199,9 +203,10 @@ model Patient {
   // page in the dashboard rather than a small inline textarea.
   notes String?
 
-  treatments PatientTreatment[]
-  followUps  FollowUp[]
-  payments   Payment[]
+  treatments   PatientTreatment[]
+  followUps    FollowUp[]
+  payments     Payment[]
+  appointments Appointment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -324,4 +329,89 @@ model StaffLeave {
 
   @@index([staffId])
   @@map("staff_leaves")
+}
+
+// ---------------------------------------------------------------------------
+// Appointments (a scheduled visit — distinct from Lead, which is an enquiry)
+// ---------------------------------------------------------------------------
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+// Whether the visit has been settled. Kept separate from Payment rows so the
+// front desk can mark a visit part-paid before the amounts are recorded.
+enum VisitPaymentStatus {
+  UNPAID
+  PARTIAL
+  PAID
+}
+
+model Appointment {
+  id String @id @default(cuid())
+
+  // A booked visit usually belongs to a patient, but the front desk can
+  // schedule someone before their patient record exists.
+  patientId String?
+  patient   Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+
+  // Set when the booking started life as a website lead.
+  leadId String? @unique
+  lead   Lead?   @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  // Always captured, so an appointment stays readable with no patient record.
+  contactName  String
+  contactPhone String
+
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  // Real clock time and length, replacing the loose "morning"/"afternoon"
+  // slot that the public booking form collects on a Lead.
+  startAt      DateTime
+  durationMins Int      @default(30)
+
+  status        AppointmentStatus  @default(SCHEDULED)
+  paymentStatus VisitPaymentStatus @default(UNPAID)
+
+  // Marks this visit as a follow-up step rather than a first appointment.
+  isFollowUp Boolean @default(false)
+
+  notes String?
+
+  addOns AppointmentAddOn[]
+
+  assignedToId String?
+  assignedTo   User?   @relation("AssignedAppointments", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([startAt])
+  @@index([patientId])
+  @@index([status])
+  @@map("appointments")
+}
+
+// An extra item attached to a visit, alongside the main service. serviceId is
+// optional so staff can note something that isn't a catalogue item yet.
+model AppointmentAddOn {
+  id String @id @default(cuid())
+
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  label String
+
+  createdAt DateTime @default(now())
+
+  @@index([appointmentId])
+  @@map("appointment_add_ons")
 }

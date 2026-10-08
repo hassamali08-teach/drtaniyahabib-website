@@ -6,6 +6,8 @@ import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
 import { startOfDay } from "@/lib/dashboard-utils";
 import { getRevenueSummary } from "@/lib/db/revenue-queries";
+import { getTodaySchedule } from "@/lib/db/appointment-queries";
+import { TodaySchedule } from "@/components/dashboard/today-schedule";
 import { ClockWidget } from "@/components/dashboard/clock-widget";
 import { RevenueSummaryCards } from "@/components/dashboard/revenue-summary-cards";
 
@@ -20,7 +22,7 @@ export default async function DashboardOverviewPage() {
   const isAdmin = user.role === "ADMIN";
   const today = startOfDay();
 
-  const [todayRecord, newLeadsToday, activePatients, todayFollowUps, revenue] =
+  const [todayRecord, newLeadsToday, activePatients, todayFollowUps, revenue, schedule] =
     await Promise.all([
       prisma.staffAttendance.findUnique({
         where: { staffId_date: { staffId: user.id, date: today } },
@@ -29,6 +31,7 @@ export default async function DashboardOverviewPage() {
       prisma.patient.count(),
       prisma.followUp.count({ where: { date: { gte: today } } }),
       isAdmin ? getRevenueSummary() : null,
+      getTodaySchedule(),
     ]);
 
   const stats = [
@@ -90,7 +93,11 @@ export default async function DashboardOverviewPage() {
         ))}
       </div>
 
-      <div className="mt-8 max-w-sm">
+      <div className="mt-6">
+        <TodaySchedule schedule={schedule} />
+      </div>
+
+      <div className="mt-6 max-w-sm">
         <ClockWidget checkIn={todayRecord?.checkIn ?? null} checkOut={todayRecord?.checkOut ?? null} />
       </div>
     </div>

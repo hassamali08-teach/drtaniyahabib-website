@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
   CalendarClock,
+  CalendarDays,
   LayoutDashboard,
   LogOut,
   Settings,
@@ -26,6 +27,7 @@ export type DashboardUser = {
 const navItems = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/dashboard/leads", label: "Leads", icon: LayoutDashboard },
+  { href: "/dashboard/appointments", label: "Appointments", icon: CalendarDays },
   { href: "/dashboard/patients", label: "Patients", icon: Stethoscope },
   { href: "/dashboard/attendance", label: "Attendance", icon: CalendarClock },
   { href: "/dashboard/revenue", label: "Revenue", icon: TrendingUp, adminOnly: true },
