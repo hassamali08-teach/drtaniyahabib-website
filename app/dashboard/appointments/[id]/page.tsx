@@ -11,7 +11,7 @@ import {
   isNonWorkingDay,
   toDateInput,
   toTimeInput,
-  visitOutsideHours,
+  visitOutsideHours, formatLongDate
 } from "@/lib/dashboard-utils";
 import { BookAppointmentSheet } from "@/components/dashboard/book-appointment-sheet";
 import {
@@ -161,12 +161,7 @@ export default async function AppointmentDetailPage(
             {formatTime(appointment.startAt)} – {formatTime(end)}
           </p>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            {appointment.startAt.toLocaleDateString(undefined, {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
+            {formatLongDate(appointment.startAt)}
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             Booked for {formatDuration(appointment.durationMins)}

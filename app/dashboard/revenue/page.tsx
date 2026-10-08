@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { formatPKR, startOfDay, startOfWeek, startOfMonth } from "@/lib/dashboard-utils";
+import { formatPKR, formatDate, startOfDay, startOfWeek, startOfMonth } from "@/lib/dashboard-utils";
 import { getRevenueSummary, getPaymentsInRange } from "@/lib/db/revenue-queries";
 import { RevenueSummaryCards } from "@/components/dashboard/revenue-summary-cards";
 
@@ -89,7 +89,7 @@ export default async function RevenuePage(props: PageProps<"/dashboard/revenue">
             {payments.map((p) => (
               <tr key={p.id} className="border-b border-border last:border-0">
                 <td className="px-4 py-3 text-muted-foreground">
-                  {p.date.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                  {formatDate(p.date, { month: "short", day: "numeric" })}
                 </td>
                 <td className="px-4 py-3 text-foreground">
                   <Link

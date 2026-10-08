@@ -12,7 +12,7 @@ import {
   isNonWorkingDay,
   overlaps,
   toDateInput,
-  visitOutsideHours,
+  visitOutsideHours, formatLongDate
 } from "@/lib/dashboard-utils";
 import { BookAppointmentSheet } from "@/components/dashboard/book-appointment-sheet";
 import { Badge } from "@/components/ui/badge";
@@ -130,12 +130,7 @@ export default async function AppointmentsPage(props: PageProps<"/dashboard/appo
         </div>
         <div>
           <p className="font-heading text-lg font-semibold text-foreground">
-            {day.toLocaleDateString(undefined, {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
+            {formatLongDate(day)}
           </p>
           <p className="text-xs text-muted-foreground">
             {active.length} booking{active.length === 1 ? "" : "s"}

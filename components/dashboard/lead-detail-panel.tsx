@@ -15,6 +15,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { updateLeadStatus, assignLead, addLeadNote } from "@/lib/actions/leads";
+import { formatDateTime } from "@/lib/dashboard-utils";
 
 const STATUS_OPTIONS: { value: LeadStatus; label: string }[] = [
   { value: "NEW", label: "New" },
@@ -122,12 +123,7 @@ export function LeadDetailPanel({
               <p className="text-sm text-foreground">{note.body}</p>
               <p className="mt-1.5 text-xs text-muted-foreground">
                 {note.author.name} ·{" "}
-                {note.createdAt.toLocaleString(undefined, {
-                  month: "short",
-                  day: "numeric",
-                  hour: "numeric",
-                  minute: "2-digit",
-                })}
+                {formatDateTime(note.createdAt)}
               </p>
             </div>
           ))}

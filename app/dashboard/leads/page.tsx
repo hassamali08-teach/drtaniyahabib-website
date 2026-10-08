@@ -5,6 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { LeadsFilterBar } from "@/components/dashboard/leads-filter-bar";
 import { LeadStatusBadge } from "@/components/dashboard/status-badge";
+import { formatDate } from "@/lib/dashboard-utils";
 
 export const metadata: Metadata = {
   title: "Leads",
@@ -112,11 +113,7 @@ export default async function LeadsPage(props: PageProps<"/dashboard/leads">) {
                   {lead.assignedTo?.name ?? "—"}
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">
-                  {lead.createdAt.toLocaleDateString(undefined, {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
+                  {formatDate(lead.createdAt)}
                 </td>
               </tr>
             ))}

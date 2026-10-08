@@ -4,7 +4,8 @@ import { AlertTriangle, ArrowLeft, FileText, Phone } from "lucide-react";
 
 import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
-import { formatPKR, isNonWorkingDay, isOutsideClinicHours } from "@/lib/dashboard-utils";
+import { formatPKR, isNonWorkingDay, isOutsideClinicHours, formatDate
+} from "@/lib/dashboard-utils";
 import { LogTreatmentSheet } from "@/components/dashboard/log-treatment-sheet";
 import { AddFollowUpSheet } from "@/components/dashboard/add-followup-sheet";
 import { RecordPaymentSheet } from "@/components/dashboard/record-payment-sheet";
@@ -77,10 +78,7 @@ export default async function PatientDetailPage(
 
   const treatmentOptions = patient.treatments.map((t) => ({
     id: t.id,
-    label: `${t.service.name} — ${t.performedAt.toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-    })}`,
+    label: `${t.service.name} — ${formatDate(t.performedAt, { month: "short", day: "numeric" })}`,
   }));
 
   return (
@@ -106,11 +104,7 @@ export default async function PatientDetailPage(
             {patient.age && <span>{patient.age} years old</span>}
             <span>
               Added{" "}
-              {patient.createdAt.toLocaleDateString(undefined, {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
+              {formatDate(patient.createdAt)}
             </span>
             {patient.lead && (
               <Link
@@ -169,11 +163,7 @@ export default async function PatientDetailPage(
                       {t.service.name}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {t.performedAt.toLocaleDateString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
+                      {formatDate(t.performedAt)}
                     </p>
                   </div>
                   <p className="mt-0.5 text-xs text-muted-foreground">
@@ -221,11 +211,7 @@ export default async function PatientDetailPage(
                       {ordinalFollowUpLabel(f.sequenceNumber)}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {f.date.toLocaleDateString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
+                      {formatDate(f.date)}
                     </p>
                   </div>
                   {f.treatment && (
@@ -277,11 +263,7 @@ export default async function PatientDetailPage(
                 {patient.payments.map((p) => (
                   <tr key={p.id} className="border-b border-border last:border-0">
                     <td className="py-2.5 text-muted-foreground">
-                      {p.date.toLocaleDateString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
+                      {formatDate(p.date)}
                     </td>
                     <td className="py-2.5 font-medium text-foreground">
                       {formatPKR(p.amount)}

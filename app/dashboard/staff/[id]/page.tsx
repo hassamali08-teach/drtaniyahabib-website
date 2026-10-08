@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, AlertTriangle } from "lucide-react";
 
 import { prisma } from "@/lib/db/prisma";
-import { isLateArrival, isEarlyDeparture } from "@/lib/dashboard-utils";
+import { isLateArrival, isEarlyDeparture, formatDate, formatTime } from "@/lib/dashboard-utils";
 import { AddLeaveSheet } from "@/components/dashboard/add-leave-sheet";
 import { DeleteLeaveButton } from "@/components/dashboard/delete-leave-button";
 import { Badge } from "@/components/ui/badge";
@@ -76,16 +76,16 @@ export default async function StaffDetailPage(
                 return (
                   <tr key={r.id} className="border-b border-border last:border-0">
                     <td className="px-4 py-2.5 text-muted-foreground">
-                      {r.date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                      {formatDate(r.date)}
                     </td>
                     <td className="px-4 py-2.5 text-foreground">
                       {r.checkIn
-                        ? r.checkIn.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+                        ? formatTime(r.checkIn)
                         : "—"}
                     </td>
                     <td className="px-4 py-2.5 text-foreground">
                       {r.checkOut
-                        ? r.checkOut.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+                        ? formatTime(r.checkOut)
                         : "—"}
                     </td>
                     <td className="px-4 py-2.5">
@@ -130,12 +130,12 @@ export default async function StaffDetailPage(
             >
               <div>
                 <p className="text-sm font-medium text-foreground">
-                  {leave.startDate.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                  {formatDate(leave.startDate)}
                   {leave.endDate.getTime() !== leave.startDate.getTime() && (
                     <>
                       {" "}
                       –{" "}
-                      {leave.endDate.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                      {formatDate(leave.endDate)}
                     </>
                   )}
                 </p>

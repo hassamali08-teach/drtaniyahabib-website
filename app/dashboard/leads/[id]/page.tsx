@@ -7,7 +7,8 @@ import { LeadDetailPanel } from "@/components/dashboard/lead-detail-panel";
 import { LeadStatusBadge } from "@/components/dashboard/status-badge";
 import { ConvertToPatientButton } from "@/components/dashboard/convert-to-patient-button";
 import { ScheduleLeadButton } from "@/components/dashboard/schedule-lead-button";
-import { toDateInput, toTimeInput } from "@/lib/dashboard-utils";
+import { toDateInput, toTimeInput, formatDateTime
+} from "@/lib/dashboard-utils";
 
 export const metadata = {
   robots: { index: false, follow: false },
@@ -58,13 +59,7 @@ export default async function LeadDetailPage(
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Submitted{" "}
-            {lead.createdAt.toLocaleString(undefined, {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-              hour: "numeric",
-              minute: "2-digit",
-            })}
+            {formatDateTime(lead.createdAt)}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

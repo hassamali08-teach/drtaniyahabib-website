@@ -5,6 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { AddPatientSheet } from "@/components/dashboard/add-patient-sheet";
 import { PatientSearchInput } from "@/components/dashboard/patient-search-input";
+import { formatDate } from "@/lib/dashboard-utils";
 
 export const metadata: Metadata = {
   title: "Patients",
@@ -89,11 +90,7 @@ export default async function PatientsPage(props: PageProps<"/dashboard/patients
                   {patient._count.treatments}
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">
-                  {patient.createdAt.toLocaleDateString(undefined, {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
+                  {formatDate(patient.createdAt)}
                 </td>
               </tr>
             ))}

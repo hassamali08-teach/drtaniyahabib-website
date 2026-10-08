@@ -6,6 +6,7 @@ import { Clock, LogIn, LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { clockIn, clockOut } from "@/lib/actions/attendance";
+import { formatTime } from "@/lib/dashboard-utils";
 
 export function ClockWidget({
   checkIn,
@@ -32,8 +33,7 @@ export function ClockWidget({
     }
   }
 
-  const timeFmt = (d: Date) =>
-    d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const timeFmt = (d: Date) => formatTime(d);
 
   return (
     <div className="rounded-2xl border border-border bg-card p-5">

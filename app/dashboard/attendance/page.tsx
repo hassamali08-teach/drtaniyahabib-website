@@ -4,7 +4,7 @@ import { AlertTriangle } from "lucide-react";
 import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
 import { ClockWidget } from "@/components/dashboard/clock-widget";
-import { isLateArrival, isEarlyDeparture, isNonWorkingDay, startOfDay } from "@/lib/dashboard-utils";
+import { isLateArrival, isEarlyDeparture, isNonWorkingDay, startOfDay, formatDate, formatTime } from "@/lib/dashboard-utils";
 import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = {
@@ -70,16 +70,16 @@ export default async function AttendancePage() {
                     <td className="px-4 py-3 font-medium text-foreground">{r.staff.name}</td>
                   )}
                   <td className="px-4 py-3 text-muted-foreground">
-                    {r.date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                    {formatDate(r.date)}
                   </td>
                   <td className="px-4 py-3 text-foreground">
                     {r.checkIn
-                      ? r.checkIn.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+                      ? formatTime(r.checkIn)
                       : "—"}
                   </td>
                   <td className="px-4 py-3 text-foreground">
                     {r.checkOut
-                      ? r.checkOut.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+                      ? formatTime(r.checkOut)
                       : "—"}
                   </td>
                   <td className="px-4 py-3">
