@@ -1,5 +1,6 @@
 import {
   Droplets,
+  Eye,
   Leaf,
   PersonStanding,
   Smile,
@@ -17,6 +18,8 @@ export const categoryIcons: Record<string, LucideIcon> = {
   dental: Smile,
   hair: Droplets,
   skin: Leaf,
+  lips: Smile,
+  "brows-lashes": Eye,
 };
 
 export function getCategoryIcon(slug: string): LucideIcon {

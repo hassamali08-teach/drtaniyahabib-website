@@ -55,4 +55,14 @@ export const categoryPhotos: Record<string, StockPhoto> = {
     alt: "Facial skincare mask treatment — stock photo, placeholder imagery",
     credit: "Unsplash",
   },
+  lips: {
+    url: unsplash("1583001809873-a128495da465"),
+    alt: "Close-up of lips during a cosmetic treatment — stock photo, placeholder imagery",
+    credit: "Unsplash",
+  },
+  "brows-lashes": {
+    url: unsplash("1583241800698-9c2e0a4ec5b9"),
+    alt: "Brow shaping treatment in progress — stock photo, placeholder imagery",
+    credit: "Unsplash",
+  },
 };

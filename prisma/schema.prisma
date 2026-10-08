@@ -134,12 +134,24 @@ model Service {
   sortOrder   Int     @default(0)
   active      Boolean @default(true)
 
+  // Whole-PKR price, as an Int for the same reason Payment.amount is one.
+  // Null means the price is quoted on request (e.g. Mounjaro / Ozempic).
+  price     Int?
+  // Qualifier shown next to the price, e.g. "per tooth".
+  priceNote String?
+
+  // Modality subsection within the category, e.g. "Injectables & Fillers"
+  // inside Face. The printed menu groups this way and the practice asked to
+  // keep those headings.
+  group String?
+
   categoryId String
   category   ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   treatments        PatientTreatment[]
   appointments      Appointment[]
   appointmentAddOns AppointmentAddOn[]
+  packageItems      PackageItem[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -178,6 +190,15 @@ model ClinicSettings {
   instagramUrl  String?
   facebookUrl   String?
   tiktokUrl     String?
+
+  // Prices are stored either way; this decides whether the public site shows
+  // them. Off until the practice confirms it wants figures published.
+  showPublicPrices Boolean @default(false)
+
+  // The introductory offer card ("25% off consultations").
+  offerActive   Boolean @default(false)
+  offerHeadline String?
+  offerBody     String?
 
   updatedAt DateTime @updatedAt
 
@@ -414,4 +435,55 @@ model AppointmentAddOn {
 
   @@index([appointmentId])
   @@map("appointment_add_ons")
+}
+
+// ---------------------------------------------------------------------------
+// Packages (curated signature bundles and the laser sets)
+// ---------------------------------------------------------------------------
+
+enum PackageKind {
+  SIGNATURE
+  LASER
+}
+
+model Package {
+  id   String      @id @default(cuid())
+  kind PackageKind @default(SIGNATURE)
+
+  name        String
+  slug        String  @unique
+  // The small line above the name on the menu, e.g. "The Wedding Edit".
+  kicker      String?
+  description String?
+
+  price Int?
+
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+
+  items PackageItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("packages")
+}
+
+// One line inside a package. serviceId links to the catalogue where the item
+// exists as a sellable service; several package lines (BB Glow, the drips)
+// have no standalone entry yet, so the label always carries the text.
+model PackageItem {
+  id String @id @default(cuid())
+
+  packageId String
+  package   Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  label     String
+  sortOrder Int    @default(0)
+
+  @@index([packageId])
+  @@map("package_items")
 }
