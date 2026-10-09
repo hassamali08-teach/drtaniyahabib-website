@@ -3,7 +3,7 @@ export const siteConfig = {
   shortName: "Dr. Taniya Habib",
   tagline: "Changing lives. Improving looks.",
   description:
-    "Premium, physician-led aesthetic and dental care in Pakistan — face, body, dental, hair, and skin treatments delivered with precision and care.",
+    "Premium, physician-led aesthetic and dental care in Pakistan — face, skin, lips, body, dental, and hair treatments delivered with precision and care.",
   phone: "+92 304 8352221",
   phoneHref: "tel:+923048352221",
   whatsappHref: "https://wa.me/923048352221",

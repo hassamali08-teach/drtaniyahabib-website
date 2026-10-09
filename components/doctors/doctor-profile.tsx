@@ -83,6 +83,30 @@ export function DoctorProfile({
             ))}
           </div>
 
+          {doctor.signature && doctor.signature.length > 0 && (
+            <div className="mt-7 rounded-2xl border border-border bg-card p-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+                The Dr. Taniya signature
+              </p>
+              <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+                {doctor.signature.map((item) => (
+                  <div key={item.term}>
+                    <dt className="font-heading text-base font-medium text-foreground">
+                      {item.term}
+                    </dt>
+                    <dd className="text-sm text-muted-foreground">{item.detail}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+
+          {doctor.closing && (
+            <p className="mt-6 border-l-2 border-primary/40 pl-4 text-base italic leading-relaxed text-foreground">
+              {doctor.closing}
+            </p>
+          )}
+
           <MotionPress className="mt-7">
             <Button
               className="cursor-pointer rounded-full px-7"

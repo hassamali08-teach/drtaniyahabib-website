@@ -8,27 +8,33 @@ export async function getRevenueSummary(referenceDate: Date = new Date()) {
 
   const [today, week, month] = await Promise.all([
     prisma.payment.aggregate({
-      _sum: { amount: true },
+      _sum: { amount: true, taxAmount: true },
       _count: true,
       where: { date: { gte: dayStart } },
     }),
     prisma.payment.aggregate({
-      _sum: { amount: true },
+      _sum: { amount: true, taxAmount: true },
       _count: true,
       where: { date: { gte: weekStart } },
     }),
     prisma.payment.aggregate({
-      _sum: { amount: true },
+      _sum: { amount: true, taxAmount: true },
       _count: true,
       where: { date: { gte: monthStart } },
     }),
   ]);
 
-  return {
-    today: { total: today._sum.amount ?? 0, count: today._count },
-    week: { total: week._sum.amount ?? 0, count: week._count },
-    month: { total: month._sum.amount ?? 0, count: month._count },
+  const shape = (agg: {
+    _sum: { amount: number | null; taxAmount: number | null };
+    _count: number;
+  }) => {
+    const total = agg._sum.amount ?? 0;
+    const tax = agg._sum.taxAmount ?? 0;
+    // Net is what the practice keeps; tax is held for the revenue authority.
+    return { total, tax, net: total - tax, count: agg._count };
   };
+
+  return { today: shape(today), week: shape(week), month: shape(month) };
 }
 
 export async function getPaymentsInRange(from: Date, to: Date) {

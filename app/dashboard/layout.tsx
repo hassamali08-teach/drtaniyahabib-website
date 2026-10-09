@@ -15,14 +15,16 @@ export default async function DashboardLayout({
   return (
     <AuthSessionProvider>
       <div className="flex min-h-screen bg-secondary/20">
-        <DashboardSidebar
+        <div className="print:hidden">
+          <DashboardSidebar
           user={{
-            name: session.user.name ?? "Staff",
-            email: session.user.email ?? "",
-            role: session.user.role,
-          }}
-        />
-        <main className="flex-1 overflow-x-hidden px-6 py-8 sm:px-10">
+              name: session.user.name ?? "Staff",
+              email: session.user.email ?? "",
+              role: session.user.role,
+            }}
+          />
+        </div>
+        <main className="flex-1 overflow-x-hidden px-6 py-8 sm:px-10 print:p-0">
           {children}
         </main>
       </div>

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/db/prisma";
+import { taxFromBase, DEFAULT_TAX } from "@/lib/tax";
 import { requireStaff } from "@/lib/auth-helpers";
 import {
   patientSchema,
@@ -140,11 +141,27 @@ export async function recordPayment(patientId: string, input: PaymentInput) {
   await requireStaff();
   const parsed = paymentSchema.parse(input);
 
+  const settings = await prisma.clinicSettings.findUnique({ where: { id: "default" } });
+  const split = taxFromBase(
+    Math.round(parsed.amount),
+    parsed.method,
+    {
+      taxRateBps: settings?.taxRateBps ?? DEFAULT_TAX.taxRateBps,
+      taxLabel: settings?.taxLabel ?? DEFAULT_TAX.taxLabel,
+      taxMethods: settings?.taxMethods ?? DEFAULT_TAX.taxMethods,
+    },
+    parsed.applyTax
+  );
+
   await prisma.payment.create({
     data: {
       patientId,
       treatmentId: parsed.treatmentId || null,
-      amount: Math.round(parsed.amount),
+      // `amount` stays the figure revenue sums, so it is the full total paid.
+      amount: split.total,
+      baseAmount: split.base,
+      taxAmount: split.tax,
+      taxRateBps: split.rateBps,
       method: parsed.method,
       date: new Date(parsed.date),
     },

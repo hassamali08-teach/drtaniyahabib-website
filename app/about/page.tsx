@@ -9,7 +9,7 @@ import { CtaBanner } from "@/components/home/cta-banner";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn about Dr. Taniya Habib's clinic — a physician-led practice bringing face, body, dental, hair, and skin care together under one roof.",
+    "Learn about Dr. Taniya Habib's clinic — a physician-led practice bringing face, skin, lips, body, dental, and hair care together under one roof.",
 };
 
 export default function AboutPage() {

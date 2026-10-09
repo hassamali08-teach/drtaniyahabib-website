@@ -3,6 +3,12 @@ import { TrendingUp } from "lucide-react";
 import { formatPKR } from "@/lib/dashboard-utils";
 import type { getRevenueSummary } from "@/lib/db/revenue-queries";
 
+/**
+ * Three figures per period rather than one: what came in, what is held for
+ * the revenue authority, and what the practice actually keeps. The practice
+ * asked for the total to be separated from the tax so the amount owed is
+ * never mistaken for earnings.
+ */
 export function RevenueSummaryCards({
   summary,
 }: {
@@ -22,12 +28,28 @@ export function RevenueSummaryCards({
             <TrendingUp className="size-4" aria-hidden="true" />
             <p className="text-sm font-medium">{card.label}</p>
           </div>
-          <p className="mt-2 font-heading text-2xl font-semibold text-foreground">
+
+          <p className="mt-2 font-heading text-2xl font-semibold tabular-nums text-foreground">
             {formatPKR(card.total)}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {card.count} payment{card.count === 1 ? "" : "s"}
+            {card.count} payment{card.count === 1 ? "" : "s"} received
           </p>
+
+          <dl className="mt-3 space-y-1 border-t border-border pt-3 text-xs">
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Net to clinic</dt>
+              <dd className="font-medium tabular-nums text-foreground">
+                {formatPKR(card.net)}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Tax collected</dt>
+              <dd className="font-medium tabular-nums text-foreground">
+                {formatPKR(card.tax)}
+              </dd>
+            </div>
+          </dl>
         </div>
       ))}
     </div>

@@ -35,6 +35,7 @@ export const followUpSchema = z.object({
 export type FollowUpInput = z.infer<typeof followUpSchema>;
 
 export const paymentSchema = z.object({
+  /** The pre-tax amount. Tax is added on top per clinic settings. */
   amount: z
     .number({ error: "Enter an amount" })
     .positive("Amount must be greater than 0")
@@ -42,6 +43,11 @@ export const paymentSchema = z.object({
   method: z.enum(["CASH", "CARD", "ONLINE"], { error: "Select a payment method" }),
   date: z.string().min(1, "Select a date"),
   treatmentId: z.string().optional(),
+  /**
+   * Forces tax on or off for this one payment, overriding whether the
+   * method normally attracts it. Left undefined, clinic settings decide.
+   */
+  applyTax: z.boolean().optional(),
 });
 export type PaymentInput = z.infer<typeof paymentSchema>;
 

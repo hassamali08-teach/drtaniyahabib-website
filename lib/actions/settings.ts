@@ -35,6 +35,15 @@ export async function updateClinicSettings(data: {
   openTime: string;
   closeTime: string;
   workingDays: string[];
+  showPublicPrices?: boolean;
+  offerActive?: boolean;
+  offerHeadline?: string;
+  offerBody?: string;
+  taxRateBps?: number;
+  taxLabel?: string;
+  taxMethods?: string[];
+  taxNumber?: string;
+  receiptName?: string;
 }) {
   await requireAdmin();
   await prisma.clinicSettings.upsert({
@@ -123,6 +132,9 @@ export async function createService(input: {
   categoryId: string;
   name: string;
   description: string;
+  price?: number | null;
+  priceNote?: string;
+  group?: string;
 }) {
   await requireAdmin();
   const name = input.name.trim();
@@ -144,6 +156,9 @@ export async function createService(input: {
       slug,
       description: input.description.trim(),
       categoryId: input.categoryId,
+      price: input.price ?? null,
+      priceNote: input.priceNote?.trim() || null,
+      group: input.group?.trim() || null,
       sortOrder: (maxSort._max.sortOrder ?? 0) + 1,
     },
   });
@@ -153,7 +168,14 @@ export async function createService(input: {
 
 export async function updateService(
   id: string,
-  input: { name: string; description: string; categoryId: string }
+  input: {
+    name: string;
+    description: string;
+    categoryId: string;
+    price?: number | null;
+    priceNote?: string;
+    group?: string;
+  }
 ) {
   await requireAdmin();
   await prisma.service.update({
@@ -162,6 +184,9 @@ export async function updateService(
       name: input.name.trim(),
       description: input.description.trim(),
       categoryId: input.categoryId,
+      price: input.price ?? null,
+      priceNote: input.priceNote?.trim() || null,
+      group: input.group?.trim() || null,
     },
   });
   revalidatePath("/dashboard/settings/services");

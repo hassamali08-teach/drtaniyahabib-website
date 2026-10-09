@@ -40,6 +40,7 @@ import {
   toggleServiceActive,
   deleteService,
 } from "@/lib/actions/settings";
+import { formatPKR } from "@/lib/dashboard-utils";
 
 type ServiceRow = {
   id: string;
@@ -47,6 +48,9 @@ type ServiceRow = {
   description: string;
   active: boolean;
   categoryId: string;
+  price: number | null;
+  priceNote: string | null;
+  group: string | null;
 };
 
 type CategoryRow = {
@@ -181,6 +185,21 @@ export function ServicesManager({ categories }: { categories: CategoryRow[] }) {
                         <Badge variant={service.active ? "secondary" : "outline"}>
                           {service.active ? "Active" : "Hidden"}
                         </Badge>
+                        {service.group && (
+                          <span className="shrink-0 text-[11px] text-muted-foreground">
+                            {service.group}
+                          </span>
+                        )}
+                        <span className="ml-auto shrink-0 text-sm font-medium tabular-nums text-foreground">
+                          {service.price == null
+                            ? "On request"
+                            : formatPKR(service.price)}
+                          {service.priceNote && (
+                            <span className="ml-1 text-[11px] font-normal text-muted-foreground">
+                              {service.priceNote}
+                            </span>
+                          )}
+                        </span>
                       </div>
                       <p className="truncate text-xs text-muted-foreground">
                         {service.description}
@@ -560,6 +579,9 @@ function ServiceSheet({
   const [name, setName] = React.useState("");
   const [description, setDescription] = React.useState("");
   const [categoryId, setCategoryId] = React.useState("");
+  const [price, setPrice] = React.useState("");
+  const [priceNote, setPriceNote] = React.useState("");
+  const [group, setGroup] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -568,10 +590,16 @@ function ServiceSheet({
       setName(state.service.name);
       setDescription(state.service.description);
       setCategoryId(state.service.categoryId);
+      setPrice(state.service.price == null ? "" : String(state.service.price));
+      setPriceNote(state.service.priceNote ?? "");
+      setGroup(state.service.group ?? "");
     } else if (state) {
       setName("");
       setDescription("");
       setCategoryId(state.categoryId);
+      setPrice("");
+      setPriceNote("");
+      setGroup("");
     }
     setError(null);
   }, [state]);
@@ -582,9 +610,23 @@ function ServiceSheet({
     setError(null);
     try {
       if (state?.mode === "edit" && state.service) {
-        await updateService(state.service.id, { name, description, categoryId });
+        await updateService(state.service.id, {
+          name,
+          description,
+          categoryId,
+          price: price.trim() === "" ? null : Number(price),
+          priceNote,
+          group,
+        });
       } else {
-        await createService({ name, description, categoryId });
+        await createService({
+          name,
+          description,
+          categoryId,
+          price: price.trim() === "" ? null : Number(price),
+          priceNote,
+          group,
+        });
       }
       onDone();
       onClose();
@@ -629,6 +671,43 @@ function ServiceSheet({
                 ))}
               </SelectContent>
             </Select>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor="svc-price">Price (PKR)</Label>
+              <Input
+                id="svc-price"
+                type="number"
+                min="0"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="On request"
+                className="mt-1.5 h-10"
+              />
+            </div>
+            <div>
+              <Label htmlFor="svc-price-note">Price note</Label>
+              <Input
+                id="svc-price-note"
+                value={priceNote}
+                onChange={(e) => setPriceNote(e.target.value)}
+                placeholder="e.g. per tooth"
+                className="mt-1.5 h-10"
+              />
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="svc-group">Menu group</Label>
+            <Input
+              id="svc-group"
+              value={group}
+              onChange={(e) => setGroup(e.target.value)}
+              placeholder="e.g. Injectables & Fillers"
+              className="mt-1.5 h-10"
+            />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Subheading within the category. Leave blank for none.
+            </p>
           </div>
           <div>
             <Label htmlFor="svc-description">Description</Label>

@@ -145,3 +145,35 @@
     @apply font-heading;
   }
 }
+
+/* Receipts print from the dashboard, so strip the app chrome and force a
+   plain white page regardless of the operator's theme. */
+@media print {
+  :root {
+    --background: #fff;
+    --card: #fff;
+    --foreground: #111;
+    --muted-foreground: #555;
+    --border: #d4d4d4;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+
+  /* The public site header/footer never belong on a printed receipt. */
+  body > header,
+  body > footer {
+    display: none !important;
+  }
+
+  @page {
+    margin: 16mm;
+  }
+}

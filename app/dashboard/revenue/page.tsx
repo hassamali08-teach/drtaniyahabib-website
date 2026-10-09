@@ -4,6 +4,7 @@ import Link from "next/link";
 import { formatPKR, formatDate, startOfDay, startOfWeek, startOfMonth } from "@/lib/dashboard-utils";
 import { getRevenueSummary, getPaymentsInRange } from "@/lib/db/revenue-queries";
 import { RevenueSummaryCards } from "@/components/dashboard/revenue-summary-cards";
+import { formatReceiptNo } from "@/lib/tax";
 
 export const metadata: Metadata = {
   title: "Revenue",
@@ -30,6 +31,7 @@ export default async function RevenuePage(props: PageProps<"/dashboard/revenue">
   ]);
 
   const total = payments.reduce((sum, p) => sum + p.amount, 0);
+  const taxTotal = payments.reduce((sum, p) => sum + p.taxAmount, 0);
 
   return (
     <div className="max-w-4xl">
@@ -62,9 +64,14 @@ export default async function RevenuePage(props: PageProps<"/dashboard/revenue">
         <p className="text-sm text-muted-foreground">
           {payments.length} payment{payments.length === 1 ? "" : "s"} in this range
         </p>
-        <p className="font-heading text-lg font-semibold text-foreground">
-          {formatPKR(total)}
-        </p>
+        <div className="text-right">
+          <p className="font-heading text-lg font-semibold tabular-nums text-foreground">
+            {formatPKR(total)}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {formatPKR(total - taxTotal)} net · {formatPKR(taxTotal)} tax
+          </p>
+        </div>
       </div>
 
       <div className="mt-3 overflow-x-auto rounded-2xl border border-border bg-card">
@@ -75,13 +82,16 @@ export default async function RevenuePage(props: PageProps<"/dashboard/revenue">
               <th className="px-4 py-3">Patient</th>
               <th className="px-4 py-3">Treatment</th>
               <th className="px-4 py-3">Method</th>
-              <th className="px-4 py-3 text-right">Amount</th>
+              <th className="px-4 py-3 text-right">Net</th>
+              <th className="px-4 py-3 text-right">Tax</th>
+              <th className="px-4 py-3 text-right">Total</th>
+              <th className="px-4 py-3 text-right">Receipt</th>
             </tr>
           </thead>
           <tbody>
             {payments.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
+                <td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">
                   No payments in this range.
                 </td>
               </tr>
@@ -105,8 +115,22 @@ export default async function RevenuePage(props: PageProps<"/dashboard/revenue">
                 <td className="px-4 py-3 text-muted-foreground capitalize">
                   {p.method.toLowerCase()}
                 </td>
-                <td className="px-4 py-3 text-right font-medium text-foreground">
+                <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
+                  {formatPKR(p.baseAmount ?? p.amount)}
+                </td>
+                <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
+                  {p.taxAmount > 0 ? formatPKR(p.taxAmount) : "—"}
+                </td>
+                <td className="px-4 py-3 text-right font-medium tabular-nums text-foreground">
                   {formatPKR(p.amount)}
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <Link
+                    href={`/dashboard/receipts/${p.id}`}
+                    className="text-primary hover:underline"
+                  >
+                    {formatReceiptNo(p.receiptNo)}
+                  </Link>
                 </td>
               </tr>
             ))}

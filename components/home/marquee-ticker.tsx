@@ -6,12 +6,14 @@ import { Sparkle } from "lucide-react";
 const items = [
   "Physician-Led Care",
   "Face",
-  "Body",
-  "Dental",
-  "Hair",
   "Skin",
+  "Lips",
+  "Body & Wellness",
+  "Brows & Lashes",
+  "Dental",
+  "Hair Restoration",
+  "Facial Profiling",
   "Modern Techniques",
-  "Personalized Plans",
 ];
 
 function TickerContent() {

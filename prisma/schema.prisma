@@ -200,6 +200,20 @@ model ClinicSettings {
   offerHeadline String?
   offerBody     String?
 
+  // Sales tax. Held as basis points so 15% is exact (1500), and configurable
+  // because the practice is still settling both the rate and which payment
+  // methods it applies to. taxMethods lists the PaymentMethod values that
+  // attract tax; an empty list means tax is never added automatically.
+  taxRateBps Int      @default(1500)
+  taxLabel   String   @default("Sales tax")
+  taxMethods String[] @default(["CARD", "ONLINE"])
+
+  // Registration numbers printed on receipts, when the practice has them.
+  taxNumber String?
+
+  // Legal/registered name used on printed receipts.
+  receiptName String?
+
   updatedAt DateTime @updatedAt
 
   @@map("clinic_settings")
@@ -300,11 +314,24 @@ model Payment {
   treatmentId String?
   treatment   PatientTreatment? @relation(fields: [treatmentId], references: [id], onDelete: SetNull)
 
-  // Whole-currency-unit amount (PKR) — kept as a plain Int to avoid
-  // floating point issues; the clinic doesn't deal in sub-unit amounts.
-  amount Int
+  // Whole-currency-unit amounts (PKR) — plain Ints to avoid floating point
+  // issues; the clinic doesn't deal in sub-unit amounts.
+  //
+  // `amount` is the total the patient actually paid, and stays the single
+  // figure revenue is summed from. The split below records how that total
+  // was reached so a receipt can be reprinted exactly as issued, even if the
+  // clinic's tax rate changes later.
+  amount     Int
+  baseAmount Int?
+  taxAmount  Int  @default(0)
+  // Rate applied at the time of payment, in basis points (1500 = 15%).
+  taxRateBps Int  @default(0)
+
   method PaymentMethod
   date   DateTime
+
+  // Sequential, human-readable receipt number (e.g. "INV-000123").
+  receiptNo Int @unique @default(autoincrement())
 
   createdAt DateTime @default(now())
 

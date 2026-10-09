@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
 import { formatPKR, isNonWorkingDay, isOutsideClinicHours, formatDate
 } from "@/lib/dashboard-utils";
+import { formatReceiptNo } from "@/lib/tax";
 import { LogTreatmentSheet } from "@/components/dashboard/log-treatment-sheet";
 import { AddFollowUpSheet } from "@/components/dashboard/add-followup-sheet";
 import { RecordPaymentSheet } from "@/components/dashboard/record-payment-sheet";
@@ -241,7 +242,15 @@ export default async function PatientDetailPage(
                 Total paid: <span className="font-medium text-foreground">{formatPKR(totalPaid)}</span>
               </p>
             </div>
-            <RecordPaymentSheet patientId={patient.id} treatments={treatmentOptions} />
+            <RecordPaymentSheet
+              patientId={patient.id}
+              treatments={treatmentOptions}
+              tax={{
+                taxRateBps: settings?.taxRateBps ?? 1500,
+                taxLabel: settings?.taxLabel ?? "Sales tax",
+                taxMethods: settings?.taxMethods ?? ["CARD", "ONLINE"],
+              }}
+            />
           </div>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[480px] text-sm">
@@ -250,12 +259,13 @@ export default async function PatientDetailPage(
                   <th className="py-2">Date</th>
                   <th className="py-2">Amount</th>
                   <th className="py-2">Method</th>
+                  <th className="py-2 text-right">Receipt</th>
                 </tr>
               </thead>
               <tbody>
                 {patient.payments.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="py-6 text-center text-muted-foreground">
+                    <td colSpan={4} className="py-6 text-center text-muted-foreground">
                       No payments recorded yet.
                     </td>
                   </tr>
@@ -267,9 +277,22 @@ export default async function PatientDetailPage(
                     </td>
                     <td className="py-2.5 font-medium text-foreground">
                       {formatPKR(p.amount)}
+                      {p.taxAmount > 0 && (
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          {formatPKR(p.baseAmount ?? p.amount)} + {formatPKR(p.taxAmount)} tax
+                        </span>
+                      )}
                     </td>
                     <td className="py-2.5 text-muted-foreground capitalize">
                       {p.method.toLowerCase()}
+                    </td>
+                    <td className="py-2.5 text-right">
+                      <Link
+                        href={`/dashboard/receipts/${p.id}`}
+                        className="text-primary hover:underline"
+                      >
+                        {formatReceiptNo(p.receiptNo)}
+                      </Link>
                     </td>
                   </tr>
                 ))}

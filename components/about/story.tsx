@@ -20,33 +20,27 @@ export function Story() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
         <FadeIn>
           <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-            Our Story
+            Precision. Harmony. Artistry.
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Care that starts with a real conversation
+            Where clinical expertise meets an artistic eye
           </h2>
           <div className="mt-6 space-y-4 text-base leading-relaxed text-muted-foreground">
             <p>
-              Dr. Taniya Habib built this clinic around a simple idea: care
-              should feel personal. What started as a belief in bringing
-              dental and aesthetic care together under one calm, welcoming
-              space has grown into a practice covering face, body, dental,
-              hair, and skin — five specialties, one dedicated team.
+              A refined dental and aesthetic practice built around the belief
+              that the most beautiful results are not necessarily the most
+              obvious ones.
+            </p>
+            <p>
+              Through precision, proportion and thoughtful enhancement, Dr.
+              Taniya Habib creates personalised results that complement each
+              individual — never overpowering what is already there.
             </p>
             <p>
               Every treatment plan begins the same way: a real conversation.
-              Not a sales pitch, not a rushed diagnosis — time to understand
-              what you actually want, what's realistic, and what will
-              genuinely work for you. That's the philosophy the entire
-              clinic is built around, from your first consultation to your
-              last follow-up visit.
-            </p>
-            <p>
-              We believe good aesthetic and dental care isn't about chasing
-              trends — it's about combining modern, evidence-based
-              techniques with genuine attentiveness. Whether you're here for
-              routine dental care or a complete face rejuvenation plan,
-              you'll be treated with the same level of honesty and care.
+              Time to understand what you actually want, what is realistic,
+              and what will genuinely suit your features — from your first
+              consultation to your last follow-up visit.
             </p>
           </div>
         </FadeIn>

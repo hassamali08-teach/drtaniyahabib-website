@@ -136,7 +136,7 @@ export function Hero() {
             transition={{ duration: 0.6, ease: EASE, delay: 0.5 }}
             className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg"
           >
-            Dr. Taniya Habib brings face, body, dental, hair, and skin care
+            Dr. Taniya Habib brings face, skin, lips, body, dental, and hair care
             together under one roof — modern techniques, a gentle approach,
             and treatment plans built around you.
           </motion.p>

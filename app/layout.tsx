@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s | Dr. Taniya Habib Clinic",
   },
   description:
-    "Dr. Taniya Habib's aesthetic and dental clinic — premium, physician-led face, body, dental, hair, and skin treatments delivered with care and precision.",
+    "Dr. Taniya Habib's aesthetic and dental clinic — premium, physician-led face, skin, lips, body, dental, and hair treatments delivered with care and precision.",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

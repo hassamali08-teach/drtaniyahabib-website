@@ -23,6 +23,8 @@ import {
   SheetClose,
 } from "@/components/ui/sheet";
 import { recordPayment } from "@/lib/actions/patients";
+import { taxFromBase, formatRate } from "@/lib/tax";
+import { formatPKR } from "@/lib/dashboard-utils";
 
 const METHODS: { value: PaymentMethod; label: string }[] = [
   { value: "CASH", label: "Cash" },
@@ -33,9 +35,11 @@ const METHODS: { value: PaymentMethod; label: string }[] = [
 export function RecordPaymentSheet({
   patientId,
   treatments,
+  tax,
 }: {
   patientId: string;
   treatments: { id: string; label: string }[];
+  tax: { taxRateBps: number; taxLabel: string; taxMethods: string[] };
 }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -43,8 +47,12 @@ export function RecordPaymentSheet({
   const [method, setMethod] = React.useState<PaymentMethod>("CASH");
   const [date, setDate] = React.useState(new Date().toISOString().slice(0, 10));
   const [treatmentId, setTreatmentId] = React.useState<string>("none");
+  const [applyTax, setApplyTax] = React.useState<boolean | undefined>(undefined);
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
+
+  const base = Number(amount) || 0;
+  const split = taxFromBase(Math.round(base), method, tax, applyTax);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -55,6 +63,7 @@ export function RecordPaymentSheet({
         amount: Number(amount),
         method,
         date,
+        applyTax,
         treatmentId: treatmentId === "none" ? undefined : treatmentId,
       });
       setOpen(false);
@@ -85,7 +94,7 @@ export function RecordPaymentSheet({
             </div>
           )}
           <div>
-            <Label htmlFor="payment-amount">Amount (PKR)</Label>
+            <Label htmlFor="payment-amount">Amount before tax (PKR)</Label>
             <Input
               id="payment-amount"
               type="number"
@@ -151,6 +160,40 @@ export function RecordPaymentSheet({
               </Select>
             </div>
           )}
+          {base > 0 && (
+            <div className="rounded-xl border border-border bg-secondary/40 p-3 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Subtotal</span>
+                <span className="tabular-nums">{formatPKR(split.base)}</span>
+              </div>
+              <div className="mt-1 flex items-center justify-between">
+                <label className="flex cursor-pointer items-center gap-2 text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={split.applied}
+                    onChange={(e) => setApplyTax(e.target.checked)}
+                    className="size-3.5 cursor-pointer accent-primary"
+                  />
+                  {tax.taxLabel} ({formatRate(tax.taxRateBps)})
+                </label>
+                <span className="tabular-nums">{formatPKR(split.tax)}</span>
+              </div>
+              <div className="mt-2 flex justify-between border-t border-border pt-2 font-semibold">
+                <span>Total payable</span>
+                <span className="tabular-nums">{formatPKR(split.total)}</span>
+              </div>
+              {applyTax !== undefined && (
+                <button
+                  type="button"
+                  onClick={() => setApplyTax(undefined)}
+                  className="mt-1.5 cursor-pointer text-xs text-muted-foreground underline"
+                >
+                  Reset to clinic default for {method.toLowerCase()}
+                </button>
+              )}
+            </div>
+          )}
+
           <div className="mt-2 flex gap-2">
             <SheetClose
               render={<Button type="button" variant="outline" className="cursor-pointer" />}

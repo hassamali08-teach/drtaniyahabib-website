@@ -79,3 +79,31 @@ export async function getTimeSlots(): Promise<PublicTimeSlot[]> {
 export async function getClinicSettings() {
   return prisma.clinicSettings.findUnique({ where: { id: "default" } });
 }
+
+/** Signature bundles and laser sets, for the public packages section. */
+export async function getPackages() {
+  return prisma.package.findMany({
+    where: { active: true },
+    orderBy: [{ kind: "asc" }, { sortOrder: "asc" }],
+    include: { items: { orderBy: { sortOrder: "asc" } } },
+  });
+}
+
+/** The introductory offer, or null when the practice has it switched off. */
+export async function getActiveOffer() {
+  const settings = await prisma.clinicSettings.findUnique({
+    where: { id: "default" },
+    select: { offerActive: true, offerHeadline: true, offerBody: true },
+  });
+  if (!settings?.offerActive || !settings.offerHeadline) return null;
+  return { headline: settings.offerHeadline, body: settings.offerBody ?? "" };
+}
+
+/** Whether the public site is allowed to show prices. Off until confirmed. */
+export async function getShowPublicPrices() {
+  const settings = await prisma.clinicSettings.findUnique({
+    where: { id: "default" },
+    select: { showPublicPrices: true },
+  });
+  return settings?.showPublicPrices ?? false;
+}

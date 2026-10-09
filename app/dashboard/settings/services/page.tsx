@@ -41,6 +41,9 @@ export default async function ServicesSettingsPage() {
               description: s.description,
               active: s.active,
               categoryId: s.categoryId,
+              price: s.price,
+              priceNote: s.priceNote,
+              group: s.group,
             })),
           }))}
         />
