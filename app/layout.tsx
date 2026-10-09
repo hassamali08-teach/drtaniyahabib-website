@@ -3,6 +3,7 @@ import { Playfair_Display, Noto_Sans } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { SiteMotionConfig } from "@/components/providers/motion-config";
 import { getClinicSettings, getServiceCategories } from "@/lib/db/queries";
 import { siteConfig } from "@/lib/site-config";
@@ -75,6 +76,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             phoneHref={phoneHref}
           />
           <main className="flex-1">{children}</main>
+          <WhatsAppFloat href={whatsappHref} />
           <SiteFooter
             serviceCategories={serviceCategories}
             phone={phone}
