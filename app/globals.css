@@ -70,6 +70,14 @@
   --accent-foreground: oklch(0.38 0.05 122);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.88 0.02 65);
+  /* Brand marks — the practice's stated palette: a light plant green, a very
+     deep pink, gold, and near-black. Used by the logo and brand accents;
+     the UI palette above is unchanged. */
+  --brand-pink: oklch(0.38 0.125 357);
+  --brand-gold: oklch(0.65 0.085 80);
+  --brand-green: oklch(0.88 0.04 140);
+  --brand-green-deep: oklch(0.52 0.045 140);
+  --brand-black: oklch(0.17 0.01 90);
   --input: oklch(0.88 0.02 65);
   --ring: oklch(0.52 0.06 122);
   --gold: oklch(0.78 0.09 60);
@@ -107,6 +115,11 @@
   --accent-foreground: oklch(0.86 0.06 60);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 12%);
+  --brand-pink: oklch(0.76 0.115 357);
+  --brand-gold: oklch(0.79 0.09 82);
+  --brand-green: oklch(0.42 0.045 140);
+  --brand-green-deep: oklch(0.82 0.05 140);
+  --brand-black: oklch(0.12 0.01 90);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.64 0.07 122);
   --gold: oklch(0.76 0.09 58);

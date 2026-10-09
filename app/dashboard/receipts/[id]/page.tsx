@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db/prisma";
 import { formatPKR, formatDate } from "@/lib/dashboard-utils";
 import { formatRate, formatReceiptNo } from "@/lib/tax";
 import { PrintButton } from "@/components/dashboard/print-button";
+import { LogoMark } from "@/components/logo-mark";
 
 export const metadata = {
   robots: { index: false, follow: false },
@@ -49,12 +50,7 @@ export default async function ReceiptPage(props: PageProps<"/dashboard/receipts/
       <article className="rounded-2xl border border-border bg-card p-8 print:rounded-none print:border-0 print:p-0">
         <header className="flex items-start justify-between gap-6 border-b border-border pb-6">
           <div className="flex items-start gap-3">
-            <span
-              aria-hidden="true"
-              className="grid size-11 shrink-0 place-items-center rounded-full border border-primary/40 font-heading text-sm font-semibold text-primary"
-            >
-              TH
-            </span>
+            <LogoMark className="size-11 shrink-0" />
             <div>
               <p className="font-heading text-lg font-semibold leading-tight text-foreground">
                 {clinicName}

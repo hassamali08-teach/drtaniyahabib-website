@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { LogoMark } from "@/components/logo-mark";
+import { LogoBadge } from "@/components/logo-mark";
 
 const LABEL = "PHYSICIAN-LED  •  AESTHETIC & DENTAL CARE  •  ";
 
@@ -30,7 +30,7 @@ export function RotatingBadge({ className }: { className?: string }) {
         </text>
       </motion.svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <LogoMark className="size-11 border-primary/40 text-base" />
+        <LogoBadge className="size-11" />
       </div>
     </div>
   );
