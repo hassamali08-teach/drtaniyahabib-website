@@ -214,6 +214,20 @@ model ClinicSettings {
   // Legal/registered name used on printed receipts.
   receiptName String?
 
+  // --- Social connections -------------------------------------------------
+  instagramHandle String?
+  snapchatHandle  String?
+
+  // Google Business Profile. The Place ID identifies the listing; the API
+  // key is an env var (GOOGLE_PLACES_API_KEY), never stored here, since it
+  // is a secret and does not belong in a row staff can read.
+  googlePlaceId   String?
+  googleReviewUrl String?
+
+  // Whether the reviews section renders on the public site. Off by default
+  // so seeded samples cannot go live by accident.
+  reviewsSectionActive Boolean @default(false)
+
   updatedAt DateTime @updatedAt
 
   @@map("clinic_settings")
@@ -513,4 +527,44 @@ model PackageItem {
 
   @@index([packageId])
   @@map("package_items")
+}
+
+// ---------------------------------------------------------------------------
+// Reviews
+// ---------------------------------------------------------------------------
+
+enum ReviewSource {
+  GOOGLE
+  MANUAL
+}
+
+model Review {
+  id String @id @default(cuid())
+
+  source ReviewSource @default(MANUAL)
+
+  authorName String
+  rating     Int // 1-5
+  text       String
+  reviewedAt DateTime
+
+  // Staff control which reviews appear, independent of where they came from.
+  published Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  // Seeded placeholder content used to preview the layout. Never real
+  // patient feedback — the dashboard badges these and offers a single
+  // action to clear them all before launch.
+  isSample Boolean @default(false)
+
+  // Google's own id for the review, so a re-sync updates rather than
+  // duplicates. Null for reviews entered by hand.
+  externalId     String? @unique
+  authorPhotoUrl String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, sortOrder])
+  @@map("reviews")
 }

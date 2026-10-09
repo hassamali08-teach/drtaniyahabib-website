@@ -44,6 +44,11 @@ export async function updateClinicSettings(data: {
   taxMethods?: string[];
   taxNumber?: string;
   receiptName?: string;
+  googlePlaceId?: string;
+  googleReviewUrl?: string;
+  instagramHandle?: string;
+  snapchatHandle?: string;
+  reviewsSectionActive?: boolean;
 }) {
   await requireAdmin();
   await prisma.clinicSettings.upsert({

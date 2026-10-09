@@ -107,3 +107,19 @@ export async function getShowPublicPrices() {
   });
   return settings?.showPublicPrices ?? false;
 }
+
+/** Published reviews for the public section, newest first. */
+export async function getPublishedReviews() {
+  const settings = await prisma.clinicSettings.findUnique({
+    where: { id: "default" },
+    select: { reviewsSectionActive: true, googleReviewUrl: true },
+  });
+  if (!settings?.reviewsSectionActive) return { reviews: [], seeAllUrl: null };
+
+  const reviews = await prisma.review.findMany({
+    where: { published: true },
+    orderBy: [{ sortOrder: "asc" }, { reviewedAt: "desc" }],
+    take: 6,
+  });
+  return { reviews, seeAllUrl: settings.googleReviewUrl };
+}

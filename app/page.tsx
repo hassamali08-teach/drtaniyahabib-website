@@ -5,24 +5,26 @@ import { ServicesOverview } from "@/components/home/services-overview";
 import { FacialProfiling } from "@/components/home/facial-profiling";
 import { SignaturePackages } from "@/components/home/signature-packages";
 import { IntroOffer } from "@/components/home/intro-offer";
+import { ReviewsSection } from "@/components/home/reviews-section";
 import { WhyDoctor } from "@/components/home/why-doctor";
-import { Testimonials } from "@/components/home/testimonials";
 import { CtaBanner } from "@/components/home/cta-banner";
 import {
   getServiceCategories,
   getPackages,
   getActiveOffer,
   getShowPublicPrices,
+  getPublishedReviews,
 } from "@/lib/db/queries";
 
 export const revalidate = 60;
 
 export default async function Home() {
-  const [serviceCategories, packages, offer, showPrices] = await Promise.all([
+  const [serviceCategories, packages, offer, showPrices, reviewData] = await Promise.all([
     getServiceCategories(),
     getPackages(),
     getActiveOffer(),
     getShowPublicPrices(),
+    getPublishedReviews(),
   ]);
 
   const serviceCount = serviceCategories.reduce(
@@ -43,7 +45,7 @@ export default async function Home() {
       <SignaturePackages packages={packages} showPrices={showPrices} />
       {offer && <IntroOffer headline={offer.headline} body={offer.body} />}
       <WhyDoctor />
-      <Testimonials />
+      <ReviewsSection reviews={reviewData.reviews} seeAllUrl={reviewData.seeAllUrl} />
       <CtaBanner />
     </>
   );

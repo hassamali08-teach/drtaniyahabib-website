@@ -10,6 +10,7 @@ const tabs = [
   { href: "/dashboard/settings/services", label: "Services" },
   { href: "/dashboard/settings/time-slots", label: "Time Slots" },
   { href: "/dashboard/settings/billing", label: "Billing & Tax" },
+  { href: "/dashboard/settings/reviews", label: "Reviews & Social" },
 ];
 
 export function SettingsTabs() {

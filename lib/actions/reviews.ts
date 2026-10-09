@@ -1,0 +1,172 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { prisma } from "@/lib/db/prisma";
+import { requireAdmin } from "@/lib/auth-helpers";
+
+function revalidateReviews() {
+  revalidatePath("/dashboard/settings/reviews");
+  revalidatePath("/", "layout");
+}
+
+export type ReviewInput = {
+  authorName: string;
+  rating: number;
+  text: string;
+  reviewedAt: string;
+};
+
+export async function createReview(input: ReviewInput) {
+  await requireAdmin();
+  const name = input.authorName.trim();
+  if (name.length < 2) throw new Error("Enter the reviewer's name.");
+  if (!input.text.trim()) throw new Error("Enter the review text.");
+  if (input.rating < 1 || input.rating > 5) throw new Error("Rating must be 1–5.");
+
+  const max = await prisma.review.aggregate({ _max: { sortOrder: true } });
+
+  await prisma.review.create({
+    data: {
+      source: "MANUAL",
+      authorName: name,
+      rating: Math.round(input.rating),
+      text: input.text.trim(),
+      reviewedAt: new Date(input.reviewedAt),
+      sortOrder: (max._max.sortOrder ?? 0) + 1,
+    },
+  });
+  revalidateReviews();
+}
+
+export async function updateReview(id: string, input: ReviewInput) {
+  await requireAdmin();
+  await prisma.review.update({
+    where: { id },
+    data: {
+      authorName: input.authorName.trim(),
+      rating: Math.round(input.rating),
+      text: input.text.trim(),
+      reviewedAt: new Date(input.reviewedAt),
+    },
+  });
+  revalidateReviews();
+}
+
+export async function toggleReviewPublished(id: string, published: boolean) {
+  await requireAdmin();
+  await prisma.review.update({ where: { id }, data: { published } });
+  revalidateReviews();
+}
+
+export async function deleteReview(id: string) {
+  await requireAdmin();
+  await prisma.review.delete({ where: { id } });
+  revalidateReviews();
+}
+
+/** Clears every seeded placeholder in one action, before going live. */
+export async function clearSampleReviews() {
+  await requireAdmin();
+  const { count } = await prisma.review.deleteMany({ where: { isSample: true } });
+  revalidateReviews();
+  return { removed: count };
+}
+
+/**
+ * Pulls reviews from the clinic's Google Business Profile.
+ *
+ * Google's Places API returns at most five reviews and chooses which ones —
+ * there is no way to request more or pick them, so a re-sync can legitimately
+ * change which reviews appear. Existing rows are matched on Google's own id
+ * so a sync updates rather than duplicates, and anything a staff member
+ * unpublished stays unpublished.
+ */
+export async function syncGoogleReviews() {
+  await requireAdmin();
+
+  const apiKey = process.env.GOOGLE_PLACES_API_KEY;
+  const settings = await prisma.clinicSettings.findUnique({ where: { id: "default" } });
+  const placeId = settings?.googlePlaceId?.trim();
+
+  if (!apiKey) {
+    throw new Error(
+      "GOOGLE_PLACES_API_KEY isn't set. Add it as an environment variable, then redeploy."
+    );
+  }
+  if (!placeId) {
+    throw new Error("Add your Google Place ID below and save before syncing.");
+  }
+
+  const res = await fetch(`https://places.googleapis.com/v1/places/${placeId}`, {
+    headers: {
+      "X-Goog-Api-Key": apiKey,
+      "X-Goog-FieldMask": "id,displayName,rating,userRatingCount,googleMapsUri,reviews",
+    },
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(
+      `Google rejected the request (${res.status}). ${
+        detail.slice(0, 160) || "Check the Place ID and that the key allows the Places API."
+      }`
+    );
+  }
+
+  const data = (await res.json()) as {
+    googleMapsUri?: string;
+    reviews?: {
+      name?: string;
+      rating?: number;
+      originalText?: { text?: string };
+      text?: { text?: string };
+      publishTime?: string;
+      authorAttribution?: { displayName?: string; photoUri?: string };
+    }[];
+  };
+
+  const reviews = data.reviews ?? [];
+  let imported = 0;
+
+  for (const [i, r] of reviews.entries()) {
+    const externalId = r.name;
+    const body = r.originalText?.text ?? r.text?.text ?? "";
+    const author = r.authorAttribution?.displayName ?? "Google reviewer";
+    if (!externalId || !body) continue;
+
+    await prisma.review.upsert({
+      where: { externalId },
+      update: {
+        authorName: author,
+        rating: Math.round(r.rating ?? 5),
+        text: body,
+        reviewedAt: r.publishTime ? new Date(r.publishTime) : new Date(),
+        authorPhotoUrl: r.authorAttribution?.photoUri ?? null,
+      },
+      create: {
+        source: "GOOGLE",
+        externalId,
+        authorName: author,
+        rating: Math.round(r.rating ?? 5),
+        text: body,
+        reviewedAt: r.publishTime ? new Date(r.publishTime) : new Date(),
+        authorPhotoUrl: r.authorAttribution?.photoUri ?? null,
+        sortOrder: i,
+      },
+    });
+    imported += 1;
+  }
+
+  // Keep the "see all reviews" link pointing at the real listing.
+  if (data.googleMapsUri && !settings?.googleReviewUrl) {
+    await prisma.clinicSettings.update({
+      where: { id: "default" },
+      data: { googleReviewUrl: data.googleMapsUri },
+    });
+  }
+
+  revalidateReviews();
+  return { imported, returned: reviews.length };
+}
