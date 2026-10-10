@@ -40,7 +40,7 @@ export const paymentSchema = z.object({
     .number({ error: "Enter an amount" })
     .positive("Amount must be greater than 0")
     .max(10_000_000, "That amount looks too large"),
-  method: z.enum(["CASH", "CARD", "ONLINE"], { error: "Select a payment method" }),
+  method: z.enum(["CASH", "CARD", "BANK_TRANSFER"], { error: "Select a payment method" }),
   date: z.string().min(1, "Select a date"),
   treatmentId: z.string().optional(),
   /**

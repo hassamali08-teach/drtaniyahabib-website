@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/db/prisma";
 import { taxFromBase, DEFAULT_TAX } from "@/lib/tax";
+import { settlesImmediately } from "@/lib/payment-methods";
 import { requireStaff } from "@/lib/auth-helpers";
 import {
   patientSchema,
@@ -164,9 +165,38 @@ export async function recordPayment(patientId: string, input: PaymentInput) {
       taxRateBps: split.rateBps,
       method: parsed.method,
       date: new Date(parsed.date),
+      // A transfer is only money once the clinic sees it arrive.
+      confirmedAt: settlesImmediately(parsed.method) ? new Date() : null,
     },
   });
   revalidatePath(`/dashboard/patients/${patientId}`);
+  revalidatePath("/dashboard/revenue");
+  revalidatePath("/dashboard");
+}
+
+/**
+ * Marks a bank transfer as received. Until this runs the payment is on the
+ * patient's record but excluded from revenue, so an unconfirmed transfer
+ * can never inflate the day's takings.
+ */
+export async function confirmPayment(paymentId: string, patientId: string) {
+  await requireStaff();
+  await prisma.payment.update({
+    where: { id: paymentId },
+    data: { confirmedAt: new Date() },
+  });
+  revalidatePath(`/dashboard/patients/${patientId}`);
+  revalidatePath(`/dashboard/receipts/${paymentId}`);
+  revalidatePath("/dashboard/revenue");
+  revalidatePath("/dashboard");
+}
+
+/** Undoes a confirmation, for when a transfer turns out not to have landed. */
+export async function unconfirmPayment(paymentId: string, patientId: string) {
+  await requireStaff();
+  await prisma.payment.update({ where: { id: paymentId }, data: { confirmedAt: null } });
+  revalidatePath(`/dashboard/patients/${patientId}`);
+  revalidatePath(`/dashboard/receipts/${paymentId}`);
   revalidatePath("/dashboard/revenue");
   revalidatePath("/dashboard");
 }

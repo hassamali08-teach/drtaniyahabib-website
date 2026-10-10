@@ -10,17 +10,17 @@ export async function getRevenueSummary(referenceDate: Date = new Date()) {
     prisma.payment.aggregate({
       _sum: { amount: true, taxAmount: true },
       _count: true,
-      where: { date: { gte: dayStart } },
+      where: { date: { gte: dayStart }, confirmedAt: { not: null } },
     }),
     prisma.payment.aggregate({
       _sum: { amount: true, taxAmount: true },
       _count: true,
-      where: { date: { gte: weekStart } },
+      where: { date: { gte: weekStart }, confirmedAt: { not: null } },
     }),
     prisma.payment.aggregate({
       _sum: { amount: true, taxAmount: true },
       _count: true,
-      where: { date: { gte: monthStart } },
+      where: { date: { gte: monthStart }, confirmedAt: { not: null } },
     }),
   ]);
 
@@ -34,7 +34,20 @@ export async function getRevenueSummary(referenceDate: Date = new Date()) {
     return { total, tax, net: total - tax, count: agg._count };
   };
 
-  return { today: shape(today), week: shape(week), month: shape(month) };
+  // Transfers entered but not yet seen in the account. Shown separately so
+  // the day's takings never include money that hasn't arrived.
+  const pending = await prisma.payment.aggregate({
+    _sum: { amount: true },
+    _count: true,
+    where: { confirmedAt: null },
+  });
+
+  return {
+    today: shape(today),
+    week: shape(week),
+    month: shape(month),
+    pending: { total: pending._sum.amount ?? 0, count: pending._count },
+  };
 }
 
 export async function getPaymentsInRange(from: Date, to: Date) {

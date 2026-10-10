@@ -328,10 +328,13 @@ model FollowUp {
   @@map("follow_ups")
 }
 
+// The three ways the clinic takes money today. An online gateway
+// (JazzCash, EasyPaisa, card-on-web) is deliberately absent — adding a
+// value here later is all that is needed when one is introduced.
 enum PaymentMethod {
-  CASH
-  CARD
-  ONLINE
+  CASH // at the clinic
+  CARD // POS machine at the clinic
+  BANK_TRANSFER // direct to the clinic account, confirmed by hand
 }
 
 model Payment {
@@ -358,6 +361,12 @@ model Payment {
 
   method PaymentMethod
   date   DateTime
+
+  // Cash and card are settled at the counter, so they are confirmed as they
+  // are recorded. A bank transfer is entered when the patient says they
+  // have sent it and confirmed once the clinic sees it arrive, so it starts
+  // null and is excluded from revenue until then.
+  confirmedAt DateTime?
 
   // Sequential, human-readable receipt number (e.g. "INV-000123").
   receiptNo Int @unique @default(autoincrement())

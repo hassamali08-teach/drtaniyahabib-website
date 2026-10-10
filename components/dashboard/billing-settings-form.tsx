@@ -10,12 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { updateClinicSettings } from "@/lib/actions/settings";
 import { formatPKR } from "@/lib/dashboard-utils";
-
-const METHODS = [
-  { value: "CASH", label: "Cash" },
-  { value: "CARD", label: "Card" },
-  { value: "ONLINE", label: "Online" },
-];
+import { PAYMENT_METHODS } from "@/lib/payment-methods";
 
 type Props = {
   base: {
@@ -149,7 +144,7 @@ export function BillingSettingsForm({ base, initial }: Props) {
             Staff can still override this on an individual payment.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {METHODS.map((m) => {
+            {PAYMENT_METHODS.map((m) => {
               const on = taxMethods.includes(m.value);
               return (
                 <button

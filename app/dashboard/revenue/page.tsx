@@ -5,6 +5,7 @@ import { formatPKR, formatDate, startOfDay, startOfWeek, startOfMonth } from "@/
 import { getRevenueSummary, getPaymentsInRange } from "@/lib/db/revenue-queries";
 import { RevenueSummaryCards } from "@/components/dashboard/revenue-summary-cards";
 import { formatReceiptNo } from "@/lib/tax";
+import { methodLabel } from "@/lib/payment-methods";
 
 export const metadata: Metadata = {
   title: "Revenue",
@@ -43,6 +44,16 @@ export default async function RevenuePage(props: PageProps<"/dashboard/revenue">
       <div className="mt-6">
         <RevenueSummaryCards summary={summary} />
       </div>
+
+      {summary.pending.count > 0 && (
+        <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+          <strong>{formatPKR(summary.pending.total)}</strong> across{" "}
+          {summary.pending.count} bank transfer
+          {summary.pending.count === 1 ? "" : "s"} is awaiting confirmation and is not
+          counted above. Confirm it on the patient&apos;s record once it reaches the
+          account.
+        </p>
+      )}
 
       <div className="mt-8 flex items-center gap-1 border-b border-border">
         {RANGE_OPTIONS.map((opt) => (
@@ -112,9 +123,7 @@ export default async function RevenuePage(props: PageProps<"/dashboard/revenue">
                 <td className="px-4 py-3 text-muted-foreground">
                   {p.treatment?.service.name ?? "—"}
                 </td>
-                <td className="px-4 py-3 text-muted-foreground capitalize">
-                  {p.method.toLowerCase()}
-                </td>
+                <td className="px-4 py-3 text-muted-foreground">{methodLabel(p.method)}</td>
                 <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
                   {formatPKR(p.baseAmount ?? p.amount)}
                 </td>

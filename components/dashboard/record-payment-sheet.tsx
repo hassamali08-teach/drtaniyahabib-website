@@ -23,14 +23,9 @@ import {
   SheetClose,
 } from "@/components/ui/sheet";
 import { recordPayment } from "@/lib/actions/patients";
+import { PAYMENT_METHODS, settlesImmediately } from "@/lib/payment-methods";
 import { taxFromBase, formatRate } from "@/lib/tax";
 import { formatPKR } from "@/lib/dashboard-utils";
-
-const METHODS: { value: PaymentMethod; label: string }[] = [
-  { value: "CASH", label: "Cash" },
-  { value: "CARD", label: "Card" },
-  { value: "ONLINE", label: "Online" },
-];
 
 export function RecordPaymentSheet({
   patientId,
@@ -111,12 +106,12 @@ export function RecordPaymentSheet({
               <SelectTrigger id="payment-method" className="mt-1.5 h-10 w-full">
                 <SelectValue>
                   {(value: PaymentMethod) =>
-                    METHODS.find((m) => m.value === value)?.label ?? "Select method"
+                    PAYMENT_METHODS.find((m) => m.value === value)?.label ?? "Select method"
                   }
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {METHODS.map((m) => (
+                {PAYMENT_METHODS.map((m) => (
                   <SelectItem key={m.value} value={m.value}>
                     {m.label}
                   </SelectItem>
@@ -124,6 +119,13 @@ export function RecordPaymentSheet({
               </SelectContent>
             </Select>
           </div>
+          {!settlesImmediately(method) && (
+            <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+              Saved as awaiting confirmation. It won&apos;t count towards revenue until
+              you confirm the money has reached the account.
+            </p>
+          )}
+
           <div>
             <Label htmlFor="payment-date">Date</Label>
             <Input

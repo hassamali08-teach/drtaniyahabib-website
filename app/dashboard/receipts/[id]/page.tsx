@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/db/prisma";
 import { formatPKR, formatDate } from "@/lib/dashboard-utils";
 import { formatRate, formatReceiptNo } from "@/lib/tax";
+import { methodLabel } from "@/lib/payment-methods";
 import { PrintButton } from "@/components/dashboard/print-button";
 import { LogoMark } from "@/components/logo-mark";
 
@@ -91,9 +92,7 @@ export default async function ReceiptPage(props: PageProps<"/dashboard/receipts/
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Payment method
             </p>
-            <p className="mt-1 font-medium capitalize text-foreground">
-              {payment.method.toLowerCase()}
-            </p>
+            <p className="mt-1 font-medium text-foreground">{methodLabel(payment.method)}</p>
           </div>
         </section>
 
@@ -127,10 +126,17 @@ export default async function ReceiptPage(props: PageProps<"/dashboard/receipts/
             <span className="tabular-nums text-foreground">{formatPKR(payment.taxAmount)}</span>
           </div>
           <div className="flex justify-between border-t border-border pt-2 font-heading text-base font-semibold">
-            <span>Total paid</span>
+            <span>{payment.confirmedAt ? "Total paid" : "Total due"}</span>
             <span className="tabular-nums">{formatPKR(payment.amount)}</span>
           </div>
         </section>
+
+        {!payment.confirmedAt && (
+          <p className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-center text-xs text-amber-900">
+            Awaiting confirmation — this transfer has not yet been confirmed as
+            received.
+          </p>
+        )}
 
         <footer className="mt-8 border-t border-border pt-4 text-center text-xs text-muted-foreground">
           {payment.taxAmount > 0 ? (

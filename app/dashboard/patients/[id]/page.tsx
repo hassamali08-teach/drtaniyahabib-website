@@ -7,6 +7,8 @@ import { auth } from "@/lib/auth";
 import { formatPKR, isNonWorkingDay, isOutsideClinicHours, formatDate
 } from "@/lib/dashboard-utils";
 import { formatReceiptNo } from "@/lib/tax";
+import { methodLabel, settlesImmediately } from "@/lib/payment-methods";
+import { ConfirmPaymentButton } from "@/components/dashboard/confirm-payment-button";
 import { LogTreatmentSheet } from "@/components/dashboard/log-treatment-sheet";
 import { AddFollowUpSheet } from "@/components/dashboard/add-followup-sheet";
 import { RecordPaymentSheet } from "@/components/dashboard/record-payment-sheet";
@@ -74,7 +76,11 @@ export default async function PatientDetailPage(
 
   if (!patient) notFound();
 
-  const totalPaid = patient.payments.reduce((sum, p) => sum + p.amount, 0);
+  const confirmedPayments = patient.payments.filter((p) => p.confirmedAt);
+  const totalPaid = confirmedPayments.reduce((sum, p) => sum + p.amount, 0);
+  const awaiting = patient.payments
+    .filter((p) => !p.confirmedAt)
+    .reduce((sum, p) => sum + p.amount, 0);
   const nextFollowUpNumber = patient.followUps.length + 1;
 
   const treatmentOptions = patient.treatments.map((t) => ({
@@ -240,6 +246,11 @@ export default async function PatientDetailPage(
               </h2>
               <p className="text-sm text-muted-foreground">
                 Total paid: <span className="font-medium text-foreground">{formatPKR(totalPaid)}</span>
+                {awaiting > 0 && (
+                  <span className="ml-2 text-amber-700">
+                    · {formatPKR(awaiting)} awaiting confirmation
+                  </span>
+                )}
               </p>
             </div>
             <RecordPaymentSheet
@@ -283,16 +294,32 @@ export default async function PatientDetailPage(
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 text-muted-foreground capitalize">
-                      {p.method.toLowerCase()}
+                    <td className="py-2.5 text-muted-foreground">
+                      {methodLabel(p.method)}
+                      {!p.confirmedAt && (
+                        <span className="mt-1 flex items-center gap-1.5">
+                          <Badge variant="outline" className="border-amber-300 text-amber-700">
+                            Awaiting confirmation
+                          </Badge>
+                        </span>
+                      )}
                     </td>
                     <td className="py-2.5 text-right">
-                      <Link
-                        href={`/dashboard/receipts/${p.id}`}
-                        className="text-primary hover:underline"
-                      >
-                        {formatReceiptNo(p.receiptNo)}
-                      </Link>
+                      <div className="flex items-center justify-end gap-2">
+                        {!settlesImmediately(p.method) && (
+                          <ConfirmPaymentButton
+                            paymentId={p.id}
+                            patientId={patient.id}
+                            confirmed={Boolean(p.confirmedAt)}
+                          />
+                        )}
+                        <Link
+                          href={`/dashboard/receipts/${p.id}`}
+                          className="text-primary hover:underline"
+                        >
+                          {formatReceiptNo(p.receiptNo)}
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))}
