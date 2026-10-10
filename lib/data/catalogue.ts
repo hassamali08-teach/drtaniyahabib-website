@@ -102,7 +102,7 @@ export const catalogue: CatalogueCategory[] = [
     services: [
       { name: "Lip Fillers", slug: "lip-fillers", price: 45000, description: "Adds volume and shape in proportion to the rest of the face." },
       { name: "Lip Flip Botox", slug: "lip-flip-botox", price: 20000, description: "Rolls the upper lip outward for a fuller edge, without filler." },
-      { name: "Lip Neutralisation", slug: "lip-neutralisation", price: 25000, description: "Evens out lip pigmentation for a uniform tone.", unconfirmed: "Menu lists 25,000 and 35,000 in two places — seeded with 25,000." },
+      { name: "Lip Neutralisation", slug: "lip-neutralisation", price: 35000, description: "Evens out lip pigmentation for a uniform tone." },
       { name: "Lip Blush", slug: "lip-blush", price: 45000, description: "Semi-permanent tint that enhances natural lip colour." },
       { name: "Lip Line Definition", slug: "lip-line-definition", price: 30000, description: "Defines the lip border for a crisper outline." },
     ],

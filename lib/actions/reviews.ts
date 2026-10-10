@@ -82,6 +82,35 @@ export async function clearSampleReviews() {
  * so a sync updates rather than duplicates, and anything a staff member
  * unpublished stays unpublished.
  */
+/** Turns a clinic name/address into Google's Place ID via Text Search. */
+async function resolvePlaceId(query: string, apiKey: string) {
+  const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": apiKey,
+      "X-Goog-FieldMask": "places.id,places.displayName",
+    },
+    body: JSON.stringify({ textQuery: query, maxResultCount: 1 }),
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error(
+      `Couldn't look up the listing (${res.status}). Check the key allows the Places API.`
+    );
+  }
+
+  const data = (await res.json()) as { places?: { id?: string }[] };
+  const id = data.places?.[0]?.id;
+  if (!id) {
+    throw new Error(
+      `No Google listing matched "${query}". Try the exact clinic name and address.`
+    );
+  }
+  return id;
+}
+
 export async function syncGoogleReviews() {
   await requireAdmin();
 
@@ -95,10 +124,25 @@ export async function syncGoogleReviews() {
     );
   }
   if (!placeId) {
-    throw new Error("Add your Google Place ID below and save before syncing.");
+    throw new Error("Add your Google Place ID (or the clinic name and address) below and save before syncing.");
   }
 
-  const res = await fetch(`https://places.googleapis.com/v1/places/${placeId}`, {
+  // The field accepts either Google's own Place ID or a plain search string,
+  // because a Place ID is awkward to find by hand. Anything that isn't a
+  // Place ID is resolved through Text Search and the real id stored back, so
+  // the lookup only happens once.
+  const resolvedPlaceId = /^[A-Za-z0-9_-]{20,}$/.test(placeId)
+    ? placeId
+    : await resolvePlaceId(placeId, apiKey);
+
+  if (resolvedPlaceId !== placeId) {
+    await prisma.clinicSettings.update({
+      where: { id: "default" },
+      data: { googlePlaceId: resolvedPlaceId },
+    });
+  }
+
+  const res = await fetch(`https://places.googleapis.com/v1/places/${resolvedPlaceId}`, {
     headers: {
       "X-Goog-Api-Key": apiKey,
       "X-Goog-FieldMask": "id,displayName,rating,userRatingCount,googleMapsUri,reviews",
