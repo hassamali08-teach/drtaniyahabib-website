@@ -61,7 +61,7 @@ export const categoryPhotos: Record<string, StockPhoto> = {
     credit: "Unsplash",
   },
   "brows-lashes": {
-    url: unsplash("1583241800698-9c2e0a4ec5b9"),
+    url: unsplash("1512496015851-a90fb38ba796"),
     alt: "Brow shaping treatment in progress — stock photo, placeholder imagery",
     credit: "Unsplash",
   },

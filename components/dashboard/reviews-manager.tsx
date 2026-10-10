@@ -103,18 +103,34 @@ export function ReviewsManager({
   const shown = reviews.filter((r) => r.published);
   const atCap = shown.length >= MAX_FEATURED_REVIEWS;
 
-  async function run(key: string, fn: () => Promise<unknown>) {
+  async function run(
+    key: string,
+    fn: () => Promise<unknown>,
+    successMessage = "Saved."
+  ) {
     setBusy(key);
     setError(null);
     setMessage(null);
     try {
       const res = (await fn()) as { imported?: number; returned?: number; removed?: number };
       if (res?.removed !== undefined) setMessage(`Removed ${res.removed} sample review(s).`);
-      if (res?.imported !== undefined)
+      else if (res?.imported !== undefined)
         setMessage(`Synced ${res.imported} review(s) from Google.`);
-      router.refresh();
+      else setMessage(successMessage);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
+      setBusy(null);
+      return;
+    }
+
+    // The change is already committed by this point. A failure refreshing
+    // the page is a separate problem — usually the database connection
+    // dropping while Neon's compute wakes — so it must not be reported as
+    // though the save failed.
+    try {
+      router.refresh();
+    } catch {
+      setMessage("Saved. Reload the page to see the updated list.");
     } finally {
       setBusy(null);
     }
