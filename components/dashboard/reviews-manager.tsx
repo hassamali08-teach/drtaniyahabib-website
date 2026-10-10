@@ -2,7 +2,17 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Check, Loader2, Plus, RefreshCw, Star, Trash2 } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowDown,
+  ArrowUp,
+  Check,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Star,
+  Trash2,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +33,9 @@ import {
   toggleReviewPublished,
   clearSampleReviews,
   syncGoogleReviews,
+  moveReview,
 } from "@/lib/actions/reviews";
+import { MAX_FEATURED_REVIEWS } from "@/lib/reviews-config";
 import { updateClinicSettings } from "@/lib/actions/settings";
 import { formatDate, toDateInput } from "@/lib/dashboard-utils";
 
@@ -88,6 +100,8 @@ export function ReviewsManager({
   const [error, setError] = React.useState<string | null>(null);
 
   const sampleCount = reviews.filter((r) => r.isSample).length;
+  const shown = reviews.filter((r) => r.published);
+  const atCap = shown.length >= MAX_FEATURED_REVIEWS;
 
   async function run(key: string, fn: () => Promise<unknown>) {
     setBusy(key);
@@ -265,9 +279,18 @@ export function ReviewsManager({
       {/* ---- The reviews ---- */}
       <section>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-heading text-base font-semibold text-foreground">
-            Reviews ({reviews.length})
-          </h2>
+          <div>
+            <h2 className="font-heading text-base font-semibold text-foreground">
+              All reviews ({reviews.length})
+            </h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              <strong className="text-foreground">
+                {shown.length} of {MAX_FEATURED_REVIEWS}
+              </strong>{" "}
+              showing on the website
+              {atCap && " — take one off to add another"}
+            </p>
+          </div>
           <Button
             size="sm"
             className="cursor-pointer rounded-full"
@@ -301,19 +324,53 @@ export function ReviewsManager({
                       Sample
                     </Badge>
                   )}
-                  {!r.published && <Badge variant="outline">Hidden</Badge>}
+                  {r.published ? (
+                    <Badge variant="secondary">On the website</Badge>
+                  ) : (
+                    <Badge variant="outline">Not showing</Badge>
+                  )}
                 </div>
                 <p className="mt-1.5 text-sm text-muted-foreground">{r.text}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{formatDate(r.reviewedAt)}</p>
               </div>
-              <div className="flex shrink-0 gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5">
+                {r.published && shown.length > 1 && (
+                  <div className="flex flex-col">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Move ${r.authorName} earlier`}
+                      disabled={shown[0]?.id === r.id}
+                      className="size-6 cursor-pointer"
+                      onClick={() => run(`${r.id}-up`, () => moveReview(r.id, "up"))}
+                    >
+                      <ArrowUp className="size-3" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Move ${r.authorName} later`}
+                      disabled={shown[shown.length - 1]?.id === r.id}
+                      className="size-6 cursor-pointer"
+                      onClick={() => run(`${r.id}-down`, () => moveReview(r.id, "down"))}
+                    >
+                      <ArrowDown className="size-3" aria-hidden="true" />
+                    </Button>
+                  </div>
+                )}
                 <Button
-                  variant="outline"
+                  variant={r.published ? "outline" : "default"}
                   size="sm"
+                  disabled={!r.published && atCap}
+                  title={
+                    !r.published && atCap
+                      ? `Already showing ${MAX_FEATURED_REVIEWS}. Take one off first.`
+                      : undefined
+                  }
                   className="cursor-pointer"
                   onClick={() => run(r.id, () => toggleReviewPublished(r.id, !r.published))}
                 >
-                  {r.published ? "Hide" : "Show"}
+                  {r.published ? "Take off site" : "Show on site"}
                 </Button>
                 {r.source === "MANUAL" && (
                   <Button

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { MAX_FEATURED_REVIEWS } from "@/lib/reviews-config";
 
 /**
  * Read-side data access for the public site. Replaces the old hardcoded
@@ -125,7 +126,7 @@ export async function getPublishedReviews() {
   const reviews = await prisma.review.findMany({
     where: { published: true },
     orderBy: [{ sortOrder: "asc" }, { reviewedAt: "desc" }],
-    take: 6,
+    take: MAX_FEATURED_REVIEWS,
   });
   return {
     reviews,

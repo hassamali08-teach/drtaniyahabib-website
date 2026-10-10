@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/db/prisma";
 import { requireAdmin } from "@/lib/auth-helpers";
+import { MAX_FEATURED_REVIEWS } from "@/lib/reviews-config";
 
 function revalidateReviews() {
   revalidatePath("/dashboard/settings/reviews");
@@ -55,7 +56,44 @@ export async function updateReview(id: string, input: ReviewInput) {
 
 export async function toggleReviewPublished(id: string, published: boolean) {
   await requireAdmin();
+
+  // The section shows six. Blocking the seventh here — rather than quietly
+  // truncating on the public side — means what the dashboard shows as "on
+  // the website" is actually what visitors see.
+  if (published) {
+    const shown = await prisma.review.count({ where: { published: true, id: { not: id } } });
+    if (shown >= MAX_FEATURED_REVIEWS) {
+      throw new Error(
+        `The website shows ${MAX_FEATURED_REVIEWS} reviews. Take one off first, then add this one.`
+      );
+    }
+  }
+
   await prisma.review.update({ where: { id }, data: { published } });
+  revalidateReviews();
+}
+
+/** Moves a review one place earlier or later in the website order. */
+export async function moveReview(id: string, direction: "up" | "down") {
+  await requireAdmin();
+
+  const ordered = await prisma.review.findMany({
+    where: { published: true },
+    orderBy: [{ sortOrder: "asc" }, { reviewedAt: "desc" }],
+    select: { id: true },
+  });
+
+  const index = ordered.findIndex((r) => r.id === id);
+  const target = direction === "up" ? index - 1 : index + 1;
+  if (index === -1 || target < 0 || target >= ordered.length) return;
+
+  [ordered[index], ordered[target]] = [ordered[target], ordered[index]];
+
+  // Rewrite the whole sequence so the positions stay contiguous however the
+  // list was ordered before.
+  await prisma.$transaction(
+    ordered.map((r, i) => prisma.review.update({ where: { id: r.id }, data: { sortOrder: i } }))
+  );
   revalidateReviews();
 }
 

@@ -1,15 +1,6 @@
 import { Star } from "lucide-react";
 
-import { formatDate } from "@/lib/dashboard-utils";
-
-type PublicReview = {
-  id: string;
-  authorName: string;
-  rating: number;
-  text: string;
-  reviewedAt: Date;
-  source: "GOOGLE" | "MANUAL";
-};
+import { ReviewsCarousel, type PublicReview } from "@/components/home/reviews-carousel";
 
 function Stars({ value }: { value: number }) {
   return (
@@ -25,16 +16,6 @@ function Stars({ value }: { value: number }) {
       ))}
     </span>
   );
-}
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 }
 
 export function ReviewsSection({
@@ -94,35 +75,7 @@ export function ReviewsSection({
           )}
         </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {reviews.map((review) => (
-            <figure
-              key={review.id}
-              className="flex flex-col rounded-2xl border border-border bg-card p-6"
-            >
-              <Stars value={review.rating} />
-              <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-foreground">
-                {review.text}
-              </blockquote>
-              <figcaption className="mt-5 flex items-center gap-3 border-t border-border pt-4">
-                <span
-                  aria-hidden="true"
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground"
-                >
-                  {initials(review.authorName)}
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-foreground">
-                    {review.authorName}
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
-                    {formatDate(review.reviewedAt, { month: "long", year: "numeric" })}
-                  </span>
-                </span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        <ReviewsCarousel reviews={reviews} />
 
         {fromGoogle && (
           /* Google's terms require the source to be attributed wherever its
