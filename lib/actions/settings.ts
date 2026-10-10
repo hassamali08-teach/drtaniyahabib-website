@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/db/prisma";
 import { requireAdmin } from "@/lib/auth-helpers";
+import { parseWidgetEmbed } from "@/lib/review-widget";
 
 function slugify(value: string) {
   return value
@@ -49,14 +50,25 @@ export async function updateClinicSettings(data: {
   instagramHandle?: string;
   snapchatHandle?: string;
   reviewsSectionActive?: boolean;
+  reviewWidgetEmbed?: string;
+  reviewWidgetActive?: boolean;
 }) {
   await requireAdmin();
+
+  // Reject an embed we can't safely render before it is stored, so the
+  // dashboard reports the problem instead of the public page failing.
+  if (data.reviewWidgetEmbed?.trim()) {
+    const parsed = parseWidgetEmbed(data.reviewWidgetEmbed);
+    if (!parsed.ok) throw new Error(parsed.error);
+  }
+
   await prisma.clinicSettings.upsert({
     where: { id: "default" },
     update: data,
     create: { id: "default", ...data },
   });
   revalidatePath("/dashboard/settings");
+  revalidatePath("/dashboard/settings/reviews");
   revalidatePublicPages();
 }
 

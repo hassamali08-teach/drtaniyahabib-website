@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/prisma";
 import { MAX_FEATURED_REVIEWS } from "@/lib/reviews-config";
+import { parseWidgetEmbed, type ParsedWidget } from "@/lib/review-widget";
 
 /**
  * Read-side data access for the public site. Replaces the old hardcoded
@@ -118,10 +119,27 @@ export async function getPublishedReviews() {
       googleReviewUrl: true,
       googleRating: true,
       googleReviewCount: true,
+      reviewWidgetEmbed: true,
+      reviewWidgetActive: true,
     },
   });
   if (!settings?.reviewsSectionActive)
-    return { reviews: [], seeAllUrl: null, rating: null, reviewCount: null };
+    return { reviews: [], seeAllUrl: null, rating: null, reviewCount: null, widget: null };
+
+  // A connected third-party widget replaces the hand-picked cards: the
+  // service keeps itself current, so showing both would duplicate reviews.
+  if (settings.reviewWidgetActive && settings.reviewWidgetEmbed) {
+    const parsed = parseWidgetEmbed(settings.reviewWidgetEmbed);
+    if (parsed.ok) {
+      return {
+        reviews: [],
+        seeAllUrl: settings.googleReviewUrl,
+        rating: settings.googleRating,
+        reviewCount: settings.googleReviewCount,
+        widget: parsed.widget,
+      };
+    }
+  }
 
   const reviews = await prisma.review.findMany({
     where: { published: true },
@@ -133,5 +151,6 @@ export async function getPublishedReviews() {
     seeAllUrl: settings.googleReviewUrl,
     rating: settings.googleRating,
     reviewCount: settings.googleReviewCount,
+    widget: null,
   };
 }

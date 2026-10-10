@@ -50,6 +50,7 @@ export default async function Home() {
         seeAllUrl={reviewData.seeAllUrl}
         rating={reviewData.rating}
         reviewCount={reviewData.reviewCount}
+        widget={reviewData.widget}
       />
       <CtaBanner />
     </>

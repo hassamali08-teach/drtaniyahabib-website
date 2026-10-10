@@ -52,6 +52,8 @@ export default async function ReviewsSettingsPage() {
           }}
           social={{
             reviewsSectionActive: settings?.reviewsSectionActive ?? false,
+            reviewWidgetEmbed: settings?.reviewWidgetEmbed ?? "",
+            reviewWidgetActive: settings?.reviewWidgetActive ?? false,
             googlePlaceId: settings?.googlePlaceId ?? "",
             googleReviewUrl: settings?.googleReviewUrl ?? "",
             instagramHandle: settings?.instagramHandle ?? "",

@@ -235,6 +235,14 @@ model ClinicSettings {
   // so seeded samples cannot go live by accident.
   reviewsSectionActive Boolean @default(false)
 
+  // A third-party reviews widget (Trustindex, Featurable, Elfsight and the
+  // like). These services hold the Google API registration themselves, so
+  // the practice gets live reviews without anyone creating a Google Cloud
+  // project or adding a card. Stored as the embed snippet the service hands
+  // out; the script host is checked against an allowlist before it renders.
+  reviewWidgetEmbed  String?
+  reviewWidgetActive Boolean @default(false)
+
   updatedAt DateTime @updatedAt
 
   @@map("clinic_settings")

@@ -1,6 +1,8 @@
 import { Star } from "lucide-react";
 
 import { ReviewsCarousel, type PublicReview } from "@/components/home/reviews-carousel";
+import { ReviewWidgetEmbed } from "@/components/home/review-widget-embed";
+import type { ParsedWidget } from "@/lib/review-widget";
 
 function Stars({ value }: { value: number }) {
   return (
@@ -23,14 +25,17 @@ export function ReviewsSection({
   seeAllUrl,
   rating,
   reviewCount,
+  widget,
 }: {
   reviews: PublicReview[];
   seeAllUrl?: string | null;
   /** The listing's own rating and total, when known. */
   rating?: number | null;
   reviewCount?: number | null;
+  /** A connected third-party widget, which renders instead of the cards. */
+  widget?: ParsedWidget | null;
 }) {
-  if (reviews.length === 0) return null;
+  if (reviews.length === 0 && !widget) return null;
 
   // Prefer the listing's real figures. Averaging only the reviews stored
   // here would overstate the practice — three 5-star reviews would read as
@@ -39,7 +44,7 @@ export function ReviewsSection({
     rating ??
     Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10;
   const total = reviewCount ?? reviews.length;
-  const fromGoogle = reviews.some((r) => r.source === "GOOGLE");
+  const fromGoogle = Boolean(widget) || reviews.some((r) => r.source === "GOOGLE");
 
   return (
     <section className="bg-secondary/25 py-20 sm:py-28">
@@ -75,7 +80,13 @@ export function ReviewsSection({
           )}
         </div>
 
-        <ReviewsCarousel reviews={reviews} />
+        {widget ? (
+          <div className="mt-10">
+            <ReviewWidgetEmbed widget={widget} />
+          </div>
+        ) : (
+          <ReviewsCarousel reviews={reviews} />
+        )}
 
         {fromGoogle && (
           /* Google's terms require the source to be attributed wherever its

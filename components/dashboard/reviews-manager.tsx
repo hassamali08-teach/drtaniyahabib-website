@@ -36,6 +36,7 @@ import {
   moveReview,
 } from "@/lib/actions/reviews";
 import { MAX_FEATURED_REVIEWS } from "@/lib/reviews-config";
+import { WIDGET_SERVICES } from "@/lib/review-widget";
 import { updateClinicSettings } from "@/lib/actions/settings";
 import { formatDate, toDateInput } from "@/lib/dashboard-utils";
 
@@ -86,6 +87,8 @@ export function ReviewsManager({
   };
   social: {
     reviewsSectionActive: boolean;
+    reviewWidgetEmbed: string;
+    reviewWidgetActive: boolean;
     googlePlaceId: string;
     googleReviewUrl: string;
     instagramHandle: string;
@@ -174,6 +177,80 @@ export function ReviewsManager({
         </div>
       )}
 
+      {/* ---- Connect a review service ---- */}
+      <section className="rounded-2xl border border-border bg-card p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="font-heading text-base font-semibold text-foreground">
+              Connect a review service
+            </h2>
+            <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+              The quickest route to live Google reviews. These services hold the
+              Google connection themselves, so there is no API key to create and no
+              card to add — the same way the WordPress plugins work.
+            </p>
+          </div>
+          <Badge variant={social.reviewWidgetActive ? "secondary" : "outline"}>
+            {social.reviewWidgetActive ? "Connected" : "Not connected"}
+          </Badge>
+        </div>
+
+        <ol className="mt-4 space-y-1.5 text-sm text-muted-foreground">
+          <li>
+            1. Make a free account at{" "}
+            {WIDGET_SERVICES.map((svc, i) => (
+              <span key={svc.name}>
+                {i > 0 && " · "}
+                <a
+                  href={svc.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-primary hover:underline"
+                >
+                  {svc.name}
+                </a>
+              </span>
+            ))}
+          </li>
+          <li>2. Search for the clinic and connect the Google listing</li>
+          <li>3. Copy the embed code they give you and paste it below</li>
+        </ol>
+
+        <div className="mt-4">
+          <Label htmlFor="reviewWidgetEmbed">Embed code</Label>
+          <Textarea
+            id="reviewWidgetEmbed"
+            name="reviewWidgetEmbed"
+            form="review-settings-form"
+            defaultValue={social.reviewWidgetEmbed}
+            rows={3}
+            placeholder={`<script defer async src="https://cdn.trustindex.io/loader.js?..."></script>`}
+            className="mt-1.5 font-mono text-xs"
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Trustindex&apos;s free plan shows up to 10 reviews and keeps them current
+            by itself.
+          </p>
+        </div>
+
+        <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-secondary/30 p-4">
+          <input
+            type="checkbox"
+            name="reviewWidgetActive"
+            form="review-settings-form"
+            defaultChecked={social.reviewWidgetActive}
+            className="mt-0.5 size-4 cursor-pointer accent-primary"
+          />
+          <span className="text-sm">
+            Use the connected service instead of the reviews below
+            <span className="block text-xs text-muted-foreground">
+              The service renders its own widget in place of the hand-picked cards,
+              so the same reviews don&apos;t appear twice.
+            </span>
+          </span>
+        </label>
+      </section>
+
       {/* ---- Google connection ---- */}
       <section className="rounded-2xl border border-border bg-card p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -191,6 +268,7 @@ export function ReviewsManager({
         </div>
 
         <form
+          id="review-settings-form"
           className="mt-5 space-y-4"
           onSubmit={async (e) => {
             e.preventDefault();
@@ -203,6 +281,8 @@ export function ReviewsManager({
                 instagramHandle: String(form.get("instagramHandle") ?? ""),
                 snapchatHandle: String(form.get("snapchatHandle") ?? ""),
                 reviewsSectionActive: form.get("reviewsSectionActive") === "on",
+                reviewWidgetEmbed: String(form.get("reviewWidgetEmbed") ?? ""),
+                reviewWidgetActive: form.get("reviewWidgetActive") === "on",
               })
             );
           }}
