@@ -119,7 +119,7 @@ async function seedAdmin() {
       name,
       email,
       passwordHash,
-      role: Role.ADMIN,
+      role: Role.OWNER,
     },
   });
   console.log(`Seeded admin account: ${email}`);

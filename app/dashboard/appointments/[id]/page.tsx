@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowLeft, CornerDownRight, Phone } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CornerDownRight, Globe, Phone, XCircle } from "lucide-react";
 
 import { prisma } from "@/lib/db/prisma";
 import { getAppointmentById } from "@/lib/db/appointment-queries";
@@ -13,6 +13,7 @@ import {
   toTimeInput,
   visitOutsideHours, formatLongDate
 } from "@/lib/dashboard-utils";
+import { methodLabel } from "@/lib/payment-methods";
 import { BookAppointmentSheet } from "@/components/dashboard/book-appointment-sheet";
 import {
   AddOnManager,
@@ -137,8 +138,30 @@ export default async function AppointmentDetailPage(
         />
       </div>
 
-      {(outside || nonWorking) && (
+      {appointment.cancelRequested && appointment.status !== "CANCELLED" && (
+        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
+          <XCircle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+          <div className="text-sm">
+            <p className="font-medium text-foreground">
+              The patient has asked to cancel this booking.
+            </p>
+            <p className="mt-0.5 text-muted-foreground">
+              Set the status to Cancelled to honour it, or contact them first if the time can
+              be moved.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {(outside || nonWorking || appointment.intendedPaymentMethod) && (
         <div className="mt-4 flex flex-wrap gap-2">
+          {appointment.intendedPaymentMethod && (
+            <Badge variant="outline" className="gap-1">
+              <Globe className="size-3" aria-hidden="true" />
+              Booked online · will pay by{" "}
+              {methodLabel(appointment.intendedPaymentMethod).toLowerCase()}
+            </Badge>
+          )}
           {outside && (
             <Badge variant="outline" className="gap-1 border-amber-300 text-amber-700">
               <AlertTriangle className="size-3" aria-hidden="true" />

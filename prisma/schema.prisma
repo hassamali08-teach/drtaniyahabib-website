@@ -14,8 +14,11 @@ datasource db {
 // Auth / Staff
 // ---------------------------------------------------------------------------
 
+// DEV and OWNER both have every permission; the distinction is who they
+// are, not what they can do. STAFF is the restricted front-desk role.
 enum Role {
-  ADMIN
+  DEV
+  OWNER
   STAFF
 }
 
@@ -214,6 +217,14 @@ model ClinicSettings {
   // Legal/registered name used on printed receipts.
   receiptName String?
 
+  // Shown to a patient who chooses bank transfer. Entered by the owner or
+  // developer; staff cannot see or edit the settings area.
+  bankName          String?
+  bankAccountName   String?
+  bankAccountNumber String?
+  bankIban          String?
+  bankInstructions  String?
+
   // --- Social connections -------------------------------------------------
   instagramHandle String?
   snapchatHandle  String?
@@ -262,6 +273,13 @@ model Patient {
   // walk-in/phone patients can be added directly without a Lead.
   leadId String? @unique
   lead   Lead?   @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  // A patient who has created an account on the website. Both are optional
+  // because most records are created by staff at the desk; a patient who
+  // later signs up with the same phone number is attached to that record
+  // rather than duplicated.
+  email        String? @unique
+  passwordHash String?
 
   // Long-form consultation/treatment notes — edited on their own dedicated
   // page in the dashboard rather than a small inline textarea.
@@ -463,6 +481,15 @@ model Appointment {
 
   status        AppointmentStatus  @default(SCHEDULED)
   paymentStatus VisitPaymentStatus @default(UNPAID)
+
+  // How the patient said they would pay when booking from the website. It
+  // decides whether bank details are shown to them and which tax applies
+  // to the amount they see; the actual Payment records what was taken.
+  intendedPaymentMethod PaymentMethod?
+
+  // Set when the patient asks to cancel from their account. Staff decide
+  // whether to honour it, so the booking itself is left as it is.
+  cancelRequested Boolean @default(false)
 
   // Marks this visit as a follow-up step rather than a first appointment.
   isFollowUp Boolean @default(false)

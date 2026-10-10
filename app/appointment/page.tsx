@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Clock, Mail, MessageCircle, Phone, ShieldCheck } from "lucide-react";
 
 import { FadeIn } from "@/components/motion/fade-in";
@@ -56,11 +57,25 @@ export default async function AppointmentPage(
               Book an Appointment
             </p>
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-              Let's build your treatment plan
+              Let&apos;s build your treatment plan
             </h1>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Tell us a bit about what you're looking for, and our team will
+              Tell us a bit about what you&apos;re looking for, and our team will
               confirm your appointment by phone or WhatsApp.
+            </p>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Have an account?{" "}
+              <Link
+                href="/account/login?callbackUrl=%2Faccount%2Fbook"
+                className="font-medium text-primary hover:underline"
+              >
+                Sign in
+              </Link>{" "}
+              to pick an exact time and track your booking, or{" "}
+              <Link href="/account/signup" className="font-medium text-primary hover:underline">
+                create one
+              </Link>
+              .
             </p>
           </FadeIn>
         </div>

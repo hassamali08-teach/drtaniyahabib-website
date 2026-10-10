@@ -20,7 +20,7 @@ export default async function DashboardLayout({
           user={{
               name: session.user.name ?? "Staff",
               email: session.user.email ?? "",
-              role: session.user.role,
+              role: session.user.role ?? "STAFF",
             }}
           />
         </div>

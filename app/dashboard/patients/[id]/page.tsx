@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowLeft, FileText, Phone } from "lucide-react";
+import { AlertTriangle, ArrowLeft, FileText, Globe, Phone } from "lucide-react";
 
 import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
@@ -109,6 +109,12 @@ export default async function PatientDetailPage(
               {patient.phone}
             </span>
             {patient.age && <span>{patient.age} years old</span>}
+            {patient.passwordHash && (
+              <Badge variant="outline" className="gap-1">
+                <Globe className="size-3" aria-hidden="true" />
+                Online account{patient.email ? ` (${patient.email})` : ""}
+              </Badge>
+            )}
             <span>
               Added{" "}
               {formatDate(patient.createdAt)}

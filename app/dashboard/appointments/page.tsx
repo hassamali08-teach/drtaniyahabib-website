@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, ChevronLeft, ChevronRight, CornerDownRight } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, CornerDownRight, Globe, XCircle } from "lucide-react";
 
 import { prisma } from "@/lib/db/prisma";
 import { getAppointmentsForDay } from "@/lib/db/appointment-queries";
@@ -14,6 +14,7 @@ import {
   toDateInput,
   visitOutsideHours, formatLongDate
 } from "@/lib/dashboard-utils";
+import { methodLabel } from "@/lib/payment-methods";
 import { BookAppointmentSheet } from "@/components/dashboard/book-appointment-sheet";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -233,6 +234,9 @@ export default async function AppointmentsPage(props: PageProps<"/dashboard/appo
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {appt.contactPhone}
                   {appt.assignedTo ? ` · ${appt.assignedTo.name}` : ""}
+                  {appt.intendedPaymentMethod
+                    ? ` · ${methodLabel(appt.intendedPaymentMethod)}`
+                    : ""}
                 </p>
 
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -249,6 +253,18 @@ export default async function AppointmentsPage(props: PageProps<"/dashboard/appo
                   >
                     {PAYMENT_LABELS[appt.paymentStatus]}
                   </Badge>
+                  {appt.cancelRequested && appt.status !== "CANCELLED" && (
+                    <Badge variant="destructive" className="gap-1">
+                      <XCircle className="size-3" aria-hidden="true" />
+                      Cancellation requested
+                    </Badge>
+                  )}
+                  {appt.intendedPaymentMethod && (
+                    <Badge variant="outline" className="gap-1">
+                      <Globe className="size-3" aria-hidden="true" />
+                      Booked online
+                    </Badge>
+                  )}
                   {clash && (
                     <Badge variant="outline" className="gap-1 border-amber-300 text-amber-700">
                       <AlertTriangle className="size-3" aria-hidden="true" />

@@ -9,6 +9,7 @@ import { Menu, Phone } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { MotionPress } from "@/components/motion/motion-press";
 import { LogoMark } from "@/components/logo-mark";
+import { AccountLink } from "@/components/account/account-link";
 import {
   Sheet,
   SheetContent,
@@ -186,7 +187,8 @@ export function SiteHeader({ serviceCategories, phone, phoneHref }: SiteHeaderPr
           </NavigationMenuList>
         </NavigationMenu>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-4 lg:flex">
+          <AccountLink />
           <a
             href={phoneHref}
             className="flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
@@ -279,6 +281,7 @@ export function SiteHeader({ serviceCategories, phone, phoneHref }: SiteHeaderPr
               </div>
 
               <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
+                <AccountLink className="text-foreground" />
                 <a
                   href={phoneHref}
                   className="flex items-center gap-2 text-sm font-medium text-foreground"

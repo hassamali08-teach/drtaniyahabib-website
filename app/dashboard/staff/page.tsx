@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma";
 import { AddStaffSheet } from "@/components/dashboard/add-staff-sheet";
 import { StaffRowActions } from "@/components/dashboard/staff-row-actions";
 import { Badge } from "@/components/ui/badge";
+import { isElevated, roleLabel } from "@/lib/roles";
 
 export const metadata = {
   title: "Staff",
@@ -54,8 +55,8 @@ export default async function StaffPage() {
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">{member.email}</td>
                 <td className="px-4 py-3">
-                  <Badge variant={member.role === "ADMIN" ? "default" : "secondary"}>
-                    {member.role === "ADMIN" ? "Admin" : "Staff"}
+                  <Badge variant={isElevated(member.role) ? "default" : "secondary"}>
+                    {roleLabel(member.role)}
                   </Badge>
                 </td>
                 <td className="px-4 py-3">

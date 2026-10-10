@@ -6,6 +6,7 @@ import { Role } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
 import { requireAdmin } from "@/lib/auth-helpers";
+import { isElevated } from "@/lib/roles";
 
 export async function createStaffAccount(input: {
   name: string;
@@ -45,12 +46,12 @@ export async function deactivateStaffAccount(userId: string) {
   const target = await prisma.user.findUnique({ where: { id: userId } });
   if (!target) throw new Error("Account not found.");
 
-  if (target.role === Role.ADMIN) {
-    const activeAdminCount = await prisma.user.count({
-      where: { role: Role.ADMIN, active: true },
+  if (isElevated(target.role)) {
+    const activeOwners = await prisma.user.count({
+      where: { role: { in: [Role.OWNER, Role.DEV] }, active: true },
     });
-    if (activeAdminCount <= 1) {
-      throw new Error("Can't deactivate the last remaining admin.");
+    if (activeOwners <= 1) {
+      throw new Error("Can't deactivate the last owner or developer account.");
     }
   }
 

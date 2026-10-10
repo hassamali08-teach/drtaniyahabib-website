@@ -52,6 +52,11 @@ export async function updateClinicSettings(data: {
   reviewsSectionActive?: boolean;
   reviewWidgetEmbed?: string;
   reviewWidgetActive?: boolean;
+  bankName?: string;
+  bankAccountName?: string;
+  bankAccountNumber?: string;
+  bankIban?: string;
+  bankInstructions?: string;
 }) {
   await requireAdmin();
 

@@ -34,6 +34,11 @@ type Props = {
     taxMethods: string[];
     taxNumber: string;
     receiptName: string;
+    bankName: string;
+    bankAccountName: string;
+    bankAccountNumber: string;
+    bankIban: string;
+    bankInstructions: string;
   };
 };
 
@@ -54,6 +59,11 @@ export function BillingSettingsForm({ base, initial }: Props) {
   const [taxMethods, setTaxMethods] = React.useState<string[]>(initial.taxMethods);
   const [taxNumber, setTaxNumber] = React.useState(initial.taxNumber);
   const [receiptName, setReceiptName] = React.useState(initial.receiptName);
+  const [bankName, setBankName] = React.useState(initial.bankName);
+  const [bankAccountName, setBankAccountName] = React.useState(initial.bankAccountName);
+  const [bankAccountNumber, setBankAccountNumber] = React.useState(initial.bankAccountNumber);
+  const [bankIban, setBankIban] = React.useState(initial.bankIban);
+  const [bankInstructions, setBankInstructions] = React.useState(initial.bankInstructions);
 
   const [error, setError] = React.useState<string | null>(null);
   const [saved, setSaved] = React.useState(false);
@@ -85,6 +95,11 @@ export function BillingSettingsForm({ base, initial }: Props) {
         taxMethods,
         taxNumber,
         receiptName,
+        bankName,
+        bankAccountName,
+        bankAccountNumber,
+        bankIban,
+        bankInstructions,
       });
       setSaved(true);
       router.refresh();
@@ -195,6 +210,39 @@ export function BillingSettingsForm({ base, initial }: Props) {
               className="mt-1.5 h-10"
             />
           </div>
+        </div>
+      </section>
+
+      {/* --- Bank transfer details --- */}
+      <section className="rounded-2xl border border-border bg-card p-6">
+        <h2 className="font-heading text-base font-semibold text-foreground">
+          Bank transfer details
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Shown to patients who choose to pay by bank transfer when booking. Leave blank
+          to hide the option until the details are ready.
+        </p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="bank-name">Bank</Label>
+            <Input id="bank-name" value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="e.g. Meezan Bank" className="mt-1.5 h-10" />
+          </div>
+          <div>
+            <Label htmlFor="bank-account-name">Account title</Label>
+            <Input id="bank-account-name" value={bankAccountName} onChange={(e) => setBankAccountName(e.target.value)} placeholder="Name on the account" className="mt-1.5 h-10" />
+          </div>
+          <div>
+            <Label htmlFor="bank-account-number">Account number</Label>
+            <Input id="bank-account-number" value={bankAccountNumber} onChange={(e) => setBankAccountNumber(e.target.value)} className="mt-1.5 h-10 font-mono" />
+          </div>
+          <div>
+            <Label htmlFor="bank-iban">IBAN</Label>
+            <Input id="bank-iban" value={bankIban} onChange={(e) => setBankIban(e.target.value)} placeholder="PK..." className="mt-1.5 h-10 font-mono" />
+          </div>
+        </div>
+        <div className="mt-4">
+          <Label htmlFor="bank-instructions">Instructions for the patient (optional)</Label>
+          <Textarea id="bank-instructions" value={bankInstructions} onChange={(e) => setBankInstructions(e.target.value)} rows={3} placeholder="e.g. Please send a screenshot of the transfer on WhatsApp so we can confirm it." className="mt-1.5" />
         </div>
       </section>
 

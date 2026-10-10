@@ -7,6 +7,7 @@ import { isLateArrival, isEarlyDeparture, formatDate, formatTime } from "@/lib/d
 import { AddLeaveSheet } from "@/components/dashboard/add-leave-sheet";
 import { DeleteLeaveButton } from "@/components/dashboard/delete-leave-button";
 import { Badge } from "@/components/ui/badge";
+import { roleLabel } from "@/lib/roles";
 
 export const metadata = {
   robots: { index: false, follow: false },
@@ -43,7 +44,7 @@ export default async function StaffDetailPage(
       <div className="mt-4">
         <h1 className="font-heading text-2xl font-semibold text-foreground">{staff.name}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {staff.email} · {staff.role === "ADMIN" ? "Admin" : "Staff"} ·{" "}
+          {staff.email} · {roleLabel(staff.role)} ·{" "}
           {staff.active ? "Active" : "Inactive"}
         </p>
       </div>

@@ -17,11 +17,13 @@ import {
 
 import { LogoMark } from "@/components/logo-mark";
 import { cn } from "@/lib/utils";
+import { isElevated, roleLabel } from "@/lib/roles";
+import type { Role } from "@prisma/client";
 
 export type DashboardUser = {
   name: string;
   email: string;
-  role: "ADMIN" | "STAFF";
+  role: Role;
 };
 
 const navItems = [
@@ -52,7 +54,7 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
 
       <nav className="flex-1 space-y-1 px-3 py-4">
         {navItems
-          .filter((item) => !item.adminOnly || user.role === "ADMIN")
+          .filter((item) => !item.adminOnly || isElevated(user.role))
           .map((item) => {
             const active = item.exact
               ? pathname === item.href
@@ -89,7 +91,7 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
           <p className="truncate text-sm font-medium text-foreground">{user.name}</p>
           <p className="truncate text-xs text-muted-foreground">{user.email}</p>
           <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-primary">
-            {user.role === "ADMIN" ? "Admin" : "Staff"}
+            {roleLabel(user.role)}
           </p>
         </div>
         <button

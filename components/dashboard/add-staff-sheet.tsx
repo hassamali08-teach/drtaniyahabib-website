@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Role } from "@prisma/client";
+import { ROLE_OPTIONS } from "@/lib/roles";
 import { AlertCircle, Loader2, UserPlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -119,11 +120,18 @@ export function AddStaffSheet() {
             <Label htmlFor="staff-role">Role</Label>
             <Select value={role} onValueChange={(v) => v && setRole(v as Role)}>
               <SelectTrigger id="staff-role" className="mt-1.5 h-10 w-full">
-                <SelectValue />
+                <SelectValue>
+                  {(value: string) =>
+                    ROLE_OPTIONS.find((o) => o.value === value)?.label ?? "Staff"
+                  }
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={Role.STAFF}>Staff (leads only)</SelectItem>
-                <SelectItem value={Role.ADMIN}>Admin (full access)</SelectItem>
+                {ROLE_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label} — {opt.hint}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

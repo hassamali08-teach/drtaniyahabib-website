@@ -4,6 +4,7 @@ import { CalendarClock, Stethoscope, Users } from "lucide-react";
 
 import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
+import { isElevated } from "@/lib/roles";
 import { startOfDay } from "@/lib/dashboard-utils";
 import { getRevenueSummary } from "@/lib/db/revenue-queries";
 import { getTodaySchedule } from "@/lib/db/appointment-queries";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 export default async function DashboardOverviewPage() {
   const session = await auth();
   const user = session!.user;
-  const isAdmin = user.role === "ADMIN";
+  const isAdmin = isElevated(user.role);
   const today = startOfDay();
 
   const [todayRecord, newLeadsToday, activePatients, todayFollowUps, revenue, schedule] =

@@ -4,6 +4,7 @@ import { AlertTriangle } from "lucide-react";
 import { prisma } from "@/lib/db/prisma";
 import { auth } from "@/lib/auth";
 import { ClockWidget } from "@/components/dashboard/clock-widget";
+import { isElevated } from "@/lib/roles";
 import { isLateArrival, isEarlyDeparture, isNonWorkingDay, startOfDay, formatDate, formatTime } from "@/lib/dashboard-utils";
 import { Badge } from "@/components/ui/badge";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 export default async function AttendancePage() {
   const session = await auth();
-  const isAdmin = session!.user.role === "ADMIN";
+  const isAdmin = isElevated(session!.user.role);
   const today = startOfDay();
 
   const [settings, todayRecord, records] = await Promise.all([

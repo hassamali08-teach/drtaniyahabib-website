@@ -46,6 +46,11 @@ export default async function BillingSettingsPage() {
             taxMethods: settings?.taxMethods ?? ["CARD", "ONLINE"],
             taxNumber: settings?.taxNumber ?? "",
             receiptName: settings?.receiptName ?? "",
+            bankName: settings?.bankName ?? "",
+            bankAccountName: settings?.bankAccountName ?? "",
+            bankAccountNumber: settings?.bankAccountNumber ?? "",
+            bankIban: settings?.bankIban ?? "",
+            bankInstructions: settings?.bankInstructions ?? "",
           }}
         />
       </div>
