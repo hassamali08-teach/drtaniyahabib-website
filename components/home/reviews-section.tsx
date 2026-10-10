@@ -40,14 +40,24 @@ function initials(name: string) {
 export function ReviewsSection({
   reviews,
   seeAllUrl,
+  rating,
+  reviewCount,
 }: {
   reviews: PublicReview[];
   seeAllUrl?: string | null;
+  /** The listing's own rating and total, when known. */
+  rating?: number | null;
+  reviewCount?: number | null;
 }) {
   if (reviews.length === 0) return null;
 
+  // Prefer the listing's real figures. Averaging only the reviews stored
+  // here would overstate the practice — three 5-star reviews would read as
+  // 5.0 when the listing actually sits at 4.8 across 89.
   const average =
+    rating ??
     Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10;
+  const total = reviewCount ?? reviews.length;
   const fromGoogle = reviews.some((r) => r.source === "GOOGLE");
 
   return (
@@ -67,7 +77,7 @@ export function ReviewsSection({
                 {average.toFixed(1)}
               </span>
               <span className="text-sm text-muted-foreground">
-                from {reviews.length} review{reviews.length === 1 ? "" : "s"}
+                from {total} review{total === 1 ? "" : "s"}
               </span>
             </div>
           </div>

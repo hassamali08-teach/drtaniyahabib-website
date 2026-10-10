@@ -112,14 +112,25 @@ export async function getShowPublicPrices() {
 export async function getPublishedReviews() {
   const settings = await prisma.clinicSettings.findUnique({
     where: { id: "default" },
-    select: { reviewsSectionActive: true, googleReviewUrl: true },
+    select: {
+      reviewsSectionActive: true,
+      googleReviewUrl: true,
+      googleRating: true,
+      googleReviewCount: true,
+    },
   });
-  if (!settings?.reviewsSectionActive) return { reviews: [], seeAllUrl: null };
+  if (!settings?.reviewsSectionActive)
+    return { reviews: [], seeAllUrl: null, rating: null, reviewCount: null };
 
   const reviews = await prisma.review.findMany({
     where: { published: true },
     orderBy: [{ sortOrder: "asc" }, { reviewedAt: "desc" }],
     take: 6,
   });
-  return { reviews, seeAllUrl: settings.googleReviewUrl };
+  return {
+    reviews,
+    seeAllUrl: settings.googleReviewUrl,
+    rating: settings.googleRating,
+    reviewCount: settings.googleReviewCount,
+  };
 }

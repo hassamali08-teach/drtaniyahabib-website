@@ -161,6 +161,8 @@ export async function syncGoogleReviews() {
 
   const data = (await res.json()) as {
     googleMapsUri?: string;
+    rating?: number;
+    userRatingCount?: number;
     reviews?: {
       name?: string;
       rating?: number;
@@ -173,6 +175,13 @@ export async function syncGoogleReviews() {
 
   const reviews = data.reviews ?? [];
   let imported = 0;
+
+  // Reviews transcribed by hand from the public listing carry no Google id.
+  // Clearing them first means the first real sync replaces them cleanly
+  // instead of showing each review twice.
+  if (reviews.length > 0) {
+    await prisma.review.deleteMany({ where: { source: "GOOGLE", externalId: null } });
+  }
 
   for (const [i, r] of reviews.entries()) {
     const externalId = r.name;
@@ -203,13 +212,19 @@ export async function syncGoogleReviews() {
     imported += 1;
   }
 
-  // Keep the "see all reviews" link pointing at the real listing.
-  if (data.googleMapsUri && !settings?.googleReviewUrl) {
-    await prisma.clinicSettings.update({
-      where: { id: "default" },
-      data: { googleReviewUrl: data.googleMapsUri },
-    });
-  }
+  // Keep the link and the headline figures in step with the listing.
+  await prisma.clinicSettings.update({
+    where: { id: "default" },
+    data: {
+      ...(data.googleMapsUri && !settings?.googleReviewUrl
+        ? { googleReviewUrl: data.googleMapsUri }
+        : {}),
+      ...(typeof data.rating === "number" ? { googleRating: data.rating } : {}),
+      ...(typeof data.userRatingCount === "number"
+        ? { googleReviewCount: data.userRatingCount }
+        : {}),
+    },
+  });
 
   revalidateReviews();
   return { imported, returned: reviews.length };

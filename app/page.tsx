@@ -45,7 +45,12 @@ export default async function Home() {
       <SignaturePackages packages={packages} showPrices={showPrices} />
       {offer && <IntroOffer headline={offer.headline} body={offer.body} />}
       <WhyDoctor />
-      <ReviewsSection reviews={reviewData.reviews} seeAllUrl={reviewData.seeAllUrl} />
+      <ReviewsSection
+        reviews={reviewData.reviews}
+        seeAllUrl={reviewData.seeAllUrl}
+        rating={reviewData.rating}
+        reviewCount={reviewData.reviewCount}
+      />
       <CtaBanner />
     </>
   );

@@ -224,6 +224,13 @@ model ClinicSettings {
   googlePlaceId   String?
   googleReviewUrl String?
 
+  // The listing's real headline figures. Shown instead of an average over
+  // however many reviews happen to be stored locally, which would otherwise
+  // misrepresent the practice — three 5-star reviews would read as 5.0 when
+  // the listing actually sits at 4.8 across 89.
+  googleRating      Float?
+  googleReviewCount Int?
+
   // Whether the reviews section renders on the public site. Off by default
   // so seeded samples cannot go live by accident.
   reviewsSectionActive Boolean @default(false)
