@@ -102,3 +102,29 @@ export const doctorConsultation = photo(
   1067,
   1600
 );
+
+/** Home page strip: the five photos not used elsewhere, plus the dental room. */
+export const homeGallery: ClinicPhoto[] = [
+  doctorStanding,
+  doctorOffice,
+  doctorSofaSide,
+  clinicDental,
+  doctorDesk,
+  doctorCoffee,
+];
+
+/** About page: every supplied photo the practice has cleared for the site. */
+export const aboutGallery: ClinicPhoto[] = [
+  doctorPortrait,
+  clinicReception,
+  doctorStanding,
+  doctorConsultation,
+  doctorOffice,
+  doctorSofaSide,
+  clinicDental,
+  doctorDesk,
+  clinicFrontDesk,
+  doctorCoffee,
+  doctorDeskTablet,
+  doctorPortraitClose,
+];

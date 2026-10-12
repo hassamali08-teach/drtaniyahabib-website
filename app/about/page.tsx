@@ -5,6 +5,8 @@ import { Story } from "@/components/about/story";
 import { Approach } from "@/components/about/approach";
 import { WhyChooseUs } from "@/components/about/why-choose-us";
 import { CtaBanner } from "@/components/home/cta-banner";
+import { ClinicGallery } from "@/components/home/clinic-gallery";
+import { aboutGallery } from "@/lib/data/clinic-photos";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -36,6 +38,12 @@ export default function AboutPage() {
       <Story />
       <Approach />
       <WhyChooseUs />
+      <ClinicGallery
+        photos={aboutGallery}
+        eyebrow="The clinic"
+        title="Where your visits happen"
+        intro="Consultation rooms, the dental suite and the lounge, photographed at the practice."
+      />
       <CtaBanner />
     </>
   );

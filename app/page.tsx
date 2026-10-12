@@ -7,6 +7,7 @@ import { SignaturePackages } from "@/components/home/signature-packages";
 import { IntroOffer } from "@/components/home/intro-offer";
 import { ReviewsSection } from "@/components/home/reviews-section";
 import { WhyDoctor } from "@/components/home/why-doctor";
+import { ClinicGallery } from "@/components/home/clinic-gallery";
 import { CtaBanner } from "@/components/home/cta-banner";
 import {
   getServiceCategories,
@@ -15,6 +16,7 @@ import {
   getShowPublicPrices,
   getPublishedReviews,
 } from "@/lib/db/queries";
+import { homeGallery } from "@/lib/data/clinic-photos";
 
 export const revalidate = 60;
 
@@ -45,6 +47,10 @@ export default async function Home() {
       <SignaturePackages packages={packages} showPrices={showPrices} />
       {offer && <IntroOffer headline={offer.headline} body={offer.body} />}
       <WhyDoctor />
+      <ClinicGallery
+        photos={homeGallery}
+        intro="A physician-led clinic in Islamabad, designed to feel more like a lounge than a waiting room."
+      />
       <ReviewsSection
         reviews={reviewData.reviews}
         seeAllUrl={reviewData.seeAllUrl}
