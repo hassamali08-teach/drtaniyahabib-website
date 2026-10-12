@@ -116,7 +116,7 @@ export const treatmentRoom = photo(
   1600
 );
 
-/** Home page strip: the five photos not used elsewhere, plus the dental room. */
+/** Home page grid: six photos, one row on desktop. */
 export const homeGallery: ClinicPhoto[] = [
   doctorStanding,
   doctorOffice,
@@ -124,13 +124,11 @@ export const homeGallery: ClinicPhoto[] = [
   clinicDental,
   doctorDesk,
   treatmentInjectable,
-  doctorCoffee,
 ];
 
-/** About page: every supplied photo the practice has cleared for the site. */
+/** About page grid: twelve photos, three rows of four (the rest sit in the hero and on Doctors). */
 export const aboutGallery: ClinicPhoto[] = [
   doctorPortrait,
-  clinicReception,
   doctorStanding,
   doctorConsultation,
   doctorOffice,
@@ -142,5 +140,4 @@ export const aboutGallery: ClinicPhoto[] = [
   treatmentRoom,
   doctorCoffee,
   doctorDeskTablet,
-  doctorPortraitClose,
 ];
