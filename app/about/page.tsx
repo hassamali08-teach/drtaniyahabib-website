@@ -40,7 +40,6 @@ export default function AboutPage() {
       <WhyChooseUs />
       <ClinicGallery
         photos={aboutGallery}
-        columns={4}
         eyebrow="The clinic"
         title="Where your visits happen"
         intro="Consultation rooms, the dental suite and the lounge, photographed at the practice."
