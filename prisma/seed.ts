@@ -85,8 +85,7 @@ async function seedClinicSettings() {
       whatsappPhone: siteConfig.phone,
       email: siteConfig.email,
       instagramUrl: siteConfig.social.instagram,
-      facebookUrl: siteConfig.social.facebook === "#" ? null : siteConfig.social.facebook,
-      tiktokUrl: siteConfig.social.tiktok === "#" ? null : siteConfig.social.tiktok,
+      facebookUrl: siteConfig.social.facebook,
     },
   });
   console.log("Seeded clinic settings.");

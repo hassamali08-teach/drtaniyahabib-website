@@ -117,15 +117,6 @@ export function GeneralSettingsForm({
               className="mt-1.5 h-10"
             />
           </div>
-          <div>
-            <Label htmlFor="tiktok">TikTok URL</Label>
-            <Input
-              id="tiktok"
-              value={values.tiktokUrl}
-              onChange={(e) => set("tiktokUrl", e.target.value)}
-              className="mt-1.5 h-10"
-            />
-          </div>
         </div>
       </div>
 

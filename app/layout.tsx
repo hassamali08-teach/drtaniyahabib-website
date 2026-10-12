@@ -52,7 +52,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const social = {
     instagram: settings?.instagramUrl || siteConfig.social.instagram,
     facebook: settings?.facebookUrl || siteConfig.social.facebook,
-    tiktok: settings?.tiktokUrl || siteConfig.social.tiktok,
   };
 
   return (

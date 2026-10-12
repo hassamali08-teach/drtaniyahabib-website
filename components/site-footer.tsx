@@ -14,7 +14,6 @@ export type SiteFooterProps = {
   social: {
     instagram: string;
     facebook: string;
-    tiktok: string;
   };
 };
 
@@ -26,11 +25,11 @@ export function SiteFooter({
   email,
   social,
 }: SiteFooterProps) {
+  // Only links that are actually set; the dashboard can blank one out.
   const socialLinks = [
     { label: "Instagram", href: social.instagram },
     { label: "Facebook", href: social.facebook },
-    { label: "TikTok", href: social.tiktok },
-  ];
+  ].filter((link) => link.href && link.href !== "#");
 
   return (
     <footer className="border-t border-border bg-secondary/40">
@@ -47,12 +46,14 @@ export function SiteFooter({
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
               {siteConfig.description}
             </p>
-            {/* Social links are dashboard-editable; "#" means not set yet. */}
+            {/* Social links are dashboard-editable. */}
             <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
               {socialLinks.map((link) => (
                 <a
                   key={link.label}
                   href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
                 >
                   {link.label}

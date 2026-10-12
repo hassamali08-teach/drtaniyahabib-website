@@ -9,12 +9,10 @@ export const siteConfig = {
   whatsappHref: "https://wa.me/923048352221",
   email: "info@drtaniyahabib.com",
   address: "Pakistan",
+  // Defaults when the dashboard has nothing set. The practice has no TikTok.
   social: {
     instagram: "https://www.instagram.com/drtaniyahabib/",
-    // PLACEHOLDER — Facebook/TikTok URLs not yet confirmed. Do not guess;
-    // swap these for the clinic's actual links before launch.
-    facebook: "#",
-    tiktok: "#",
+    facebook: "https://www.facebook.com/share/1BuvNUAC27/",
   },
 } as const;
 
