@@ -2,9 +2,8 @@
  * Real photography supplied by the practice (Dr. Taniya Habib and her clinic
  * in Islamabad). Files live in public/images/clinic, resized for the web.
  *
- * Two of the supplied photos show patients mid-treatment with their faces
- * visible; those are deliberately not listed here until the practice
- * confirms the patients agreed to be published.
+ * The two treatment photos show patients; the practice supplied them for
+ * the website and is responsible for those patients' consent.
  */
 
 export type ClinicPhoto = {
@@ -103,6 +102,20 @@ export const doctorConsultation = photo(
   1600
 );
 
+export const treatmentInjectable = photo(
+  "treatment-injectable.webp",
+  "Dr. Taniya Habib performing an injectable treatment",
+  1068,
+  1600
+);
+
+export const treatmentRoom = photo(
+  "treatment-room.webp",
+  "Dr. Taniya Habib treating a patient in the aesthetic treatment room",
+  1067,
+  1600
+);
+
 /** Home page strip: the five photos not used elsewhere, plus the dental room. */
 export const homeGallery: ClinicPhoto[] = [
   doctorStanding,
@@ -110,6 +123,7 @@ export const homeGallery: ClinicPhoto[] = [
   doctorSofaSide,
   clinicDental,
   doctorDesk,
+  treatmentInjectable,
   doctorCoffee,
 ];
 
@@ -123,7 +137,9 @@ export const aboutGallery: ClinicPhoto[] = [
   doctorSofaSide,
   clinicDental,
   doctorDesk,
+  treatmentInjectable,
   clinicFrontDesk,
+  treatmentRoom,
   doctorCoffee,
   doctorDeskTablet,
   doctorPortraitClose,

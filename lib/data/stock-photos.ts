@@ -1,12 +1,17 @@
 /**
- * Category card imagery. Face and Dental now use the practice's own photos
+ * Category card imagery. Face, Skin, Brows and Dental use the practice's own photos
  * (see clinic-photos.ts). The rest are still PLACEHOLDER STOCK PHOTOGRAPHY
  * from Unsplash (free-to-use licence) — generic images that do NOT depict
  * the clinic, its staff or patients — until the practice sends treatment
  * photos for those categories.
  */
 
-import { clinicDental, doctorConsultation } from "@/lib/data/clinic-photos";
+import {
+  clinicDental,
+  doctorConsultation,
+  treatmentInjectable,
+  treatmentRoom,
+} from "@/lib/data/clinic-photos";
 
 type StockPhoto = {
   url: string;
@@ -33,8 +38,8 @@ export const heroBackdrop: StockPhoto = {
 
 export const categoryPhotos: Record<string, StockPhoto> = {
   face: {
-    url: doctorConsultation.src,
-    alt: doctorConsultation.alt,
+    url: treatmentInjectable.src,
+    alt: treatmentInjectable.alt,
     credit: "Clinic photography",
   },
   body: {
@@ -53,9 +58,9 @@ export const categoryPhotos: Record<string, StockPhoto> = {
     credit: "Unsplash",
   },
   skin: {
-    url: unsplash("1616394584738-fc6e612e71b9"),
-    alt: "Facial skincare mask treatment — stock photo, placeholder imagery",
-    credit: "Unsplash",
+    url: treatmentRoom.src,
+    alt: treatmentRoom.alt,
+    credit: "Clinic photography",
   },
   lips: {
     url: unsplash("1583001809873-a128495da465"),
@@ -63,8 +68,8 @@ export const categoryPhotos: Record<string, StockPhoto> = {
     credit: "Unsplash",
   },
   "brows-lashes": {
-    url: unsplash("1512496015851-a90fb38ba796"),
-    alt: "Brow shaping treatment in progress — stock photo, placeholder imagery",
-    credit: "Unsplash",
+    url: doctorConsultation.src,
+    alt: doctorConsultation.alt,
+    credit: "Clinic photography",
   },
 };
