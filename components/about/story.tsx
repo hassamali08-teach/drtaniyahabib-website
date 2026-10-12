@@ -3,15 +3,15 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 
-import { categoryPhotos } from "@/lib/data/stock-photos";
+import { doctorDeskTablet, clinicFrontDesk } from "@/lib/data/clinic-photos";
 import { FadeIn } from "@/components/motion/fade-in";
 import { BotanicalSprig } from "@/components/motion/botanical-sprig";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Story() {
-  const primary = categoryPhotos.dental;
-  const secondary = categoryPhotos.body;
+  const primary = doctorDeskTablet;
+  const secondary = clinicFrontDesk;
 
   return (
     <section className="relative overflow-hidden py-20 sm:py-28">
@@ -61,7 +61,7 @@ export function Story() {
             >
               {primary && (
                 <Image
-                  src={primary.url}
+                  src={primary.src}
                   alt={primary.alt}
                   fill
                   sizes="340px"
@@ -86,7 +86,7 @@ export function Story() {
             >
               {secondary && (
                 <Image
-                  src={secondary.url}
+                  src={secondary.src}
                   alt={secondary.alt}
                   fill
                   sizes="240px"

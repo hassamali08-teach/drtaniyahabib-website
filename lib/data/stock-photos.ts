@@ -1,10 +1,12 @@
 /**
- * PLACEHOLDER STOCK PHOTOGRAPHY — sourced from Unsplash (free-to-use license,
- * no attribution required, but photographer credited below for reference).
- * These are generic stock images used to preview layout/tone only — they do
- * NOT depict Dr. Taniya Habib, her real clinic, staff, or actual patients.
- * Replace with real clinic photography before launch.
+ * Category card imagery. Face and Dental now use the practice's own photos
+ * (see clinic-photos.ts). The rest are still PLACEHOLDER STOCK PHOTOGRAPHY
+ * from Unsplash (free-to-use licence) — generic images that do NOT depict
+ * the clinic, its staff or patients — until the practice sends treatment
+ * photos for those categories.
  */
+
+import { clinicDental, doctorConsultation } from "@/lib/data/clinic-photos";
 
 type StockPhoto = {
   url: string;
@@ -31,9 +33,9 @@ export const heroBackdrop: StockPhoto = {
 
 export const categoryPhotos: Record<string, StockPhoto> = {
   face: {
-    url: unsplash("1512290923902-8a9f81dc236c"),
-    alt: "Facial aesthetic treatment being performed — stock photo, placeholder imagery",
-    credit: "Unsplash",
+    url: doctorConsultation.src,
+    alt: doctorConsultation.alt,
+    credit: "Clinic photography",
   },
   body: {
     url: unsplash("1600334129128-685c5582fd35"),
@@ -41,9 +43,9 @@ export const categoryPhotos: Record<string, StockPhoto> = {
     credit: "Unsplash",
   },
   dental: {
-    url: unsplash("1629909613654-28e377c37b09"),
-    alt: "Modern dental treatment room — stock photo, placeholder imagery",
-    credit: "Unsplash",
+    url: clinicDental.src,
+    alt: clinicDental.alt,
+    credit: "Clinic photography",
   },
   hair: {
     url: unsplash("1595476108010-b4d1f102b1b1"),

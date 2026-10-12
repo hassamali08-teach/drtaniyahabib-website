@@ -17,7 +17,7 @@ import { AuroraBlob } from "@/components/motion/aurora-blob";
 import { BotanicalSprig } from "@/components/motion/botanical-sprig";
 import { RotatingBadge } from "@/components/home/rotating-badge";
 import { siteConfig } from "@/lib/site-config";
-import { categoryPhotos } from "@/lib/data/stock-photos";
+import { doctorPortrait, clinicReception } from "@/lib/data/clinic-photos";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -49,8 +49,8 @@ export function Hero() {
     mvY.set(((e.clientY - rect.top) / rect.height) * 2 - 1);
   }
 
-  const face = categoryPhotos.face;
-  const skin = categoryPhotos.skin;
+  const face = doctorPortrait;
+  const skin = clinicReception;
 
   return (
     <section
@@ -203,7 +203,7 @@ export function Hero() {
             >
               {face && (
                 <Image
-                  src={face.url}
+                  src={face.src}
                   alt={face.alt}
                   fill
                   sizes="360px"
@@ -228,7 +228,7 @@ export function Hero() {
             >
               {skin && (
                 <Image
-                  src={skin.url}
+                  src={skin.src}
                   alt={skin.alt}
                   fill
                   sizes="240px"

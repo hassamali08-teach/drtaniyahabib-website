@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
@@ -10,18 +11,9 @@ import { FadeIn } from "@/components/motion/fade-in";
 import { MotionPress } from "@/components/motion/motion-press";
 import { BotanicalSprig } from "@/components/motion/botanical-sprig";
 import type { Doctor } from "@/lib/data/doctors";
+import { doctorPhotos } from "@/lib/data/doctors";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-
-function initials(name: string) {
-  return name
-    .replace(/^Dr\.?\s*/i, "")
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
 
 export function DoctorProfile({
   doctor,
@@ -44,23 +36,21 @@ export function DoctorProfile({
           reverse ? "lg:[&>*:first-child]:order-2" : ""
         }`}
       >
-        {/* Placeholder avatar — no real photo available yet; a stylized
-            monogram card stands in until the client provides one. */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9, rotate: reverse ? 4 : -4 }}
           whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.7, ease: EASE }}
-          className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-accent via-secondary to-accent shadow-lg"
+          className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-3xl border-4 border-card bg-secondary shadow-xl"
         >
-          <div className="flex h-full w-full items-center justify-center">
-            <span className="font-heading text-6xl font-semibold text-primary/50">
-              {initials(doctor.name)}
-            </span>
-          </div>
-          <div className="absolute inset-x-0 bottom-0 bg-card/90 px-4 py-2 text-center text-xs text-muted-foreground backdrop-blur-sm">
-            Photo coming soon
-          </div>
+          <Image
+            src={doctorPhotos[doctor.slug].src}
+            alt={doctorPhotos[doctor.slug].alt}
+            fill
+            sizes="(min-width: 1024px) 384px, 90vw"
+            className="object-cover object-top"
+            priority
+          />
         </motion.div>
 
         <FadeIn>

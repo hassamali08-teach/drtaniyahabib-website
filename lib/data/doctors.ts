@@ -1,3 +1,5 @@
+import { doctorPortraitClose, type ClinicPhoto } from "@/lib/data/clinic-photos";
+
 export type Doctor = {
   slug: string;
   name: string;
@@ -17,6 +19,11 @@ export type Doctor = {
  * consistency; a single edit here changes it everywhere if they prefer the
  * other spelling.
  */
+/** Portrait for each profile, keyed by slug. */
+export const doctorPhotos: Record<string, ClinicPhoto> = {
+  "taniya-habib": doctorPortraitClose,
+};
+
 export const doctors: Doctor[] = [
   {
     slug: "taniya-habib",
