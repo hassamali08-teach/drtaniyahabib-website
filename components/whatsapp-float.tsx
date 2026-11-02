@@ -13,7 +13,7 @@ import { usePathname } from "next/navigation";
  * so this hides itself on those routes; staff don't need a patient-facing
  * chat button floating over the admin screens.
  */
-const HIDDEN_ON = ["/dashboard", "/login"];
+const HIDDEN_ON = ["/dashboard", "/login", "/bugsmash"];
 
 const PREFILL = "Hi, I'd like to ask about a treatment.";
 
