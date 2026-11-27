@@ -13,6 +13,11 @@ export type PublicService = {
   name: string;
   slug: string;
   description: string;
+  /** Subsection within the category, e.g. "Botox & Tox" inside Face. */
+  group?: string | null;
+  /** Whole-PKR price; null when quoted on request. Shown only if public prices are on. */
+  price?: number | null;
+  priceNote?: string | null;
 };
 
 export type PublicServiceCategory = {
@@ -44,6 +49,9 @@ export async function getServiceCategories(): Promise<PublicServiceCategory[]> {
       name: s.name,
       slug: s.slug,
       description: s.description,
+      group: s.group,
+      price: s.price,
+      priceNote: s.priceNote,
     })),
   }));
 }

@@ -16,6 +16,8 @@ import {
 
 export type SignatureTreatment = {
   slug: string;
+  /** The service category this treatment belongs to, for cross-linking. */
+  categorySlug: string;
   /** Small label above the name, e.g. "Facial aesthetics". */
   category: string;
   name: string;
@@ -57,6 +59,7 @@ export const SIGNATURE_STEPS = [
 export const signatureTreatments: SignatureTreatment[] = [
   {
     slug: "the-profile-edit",
+    categorySlug: "face",
     category: "Facial aesthetics",
     name: "The Profile Edit",
     subtitle: "Facial Profiling by Dr. Taniya Habib",
@@ -88,6 +91,7 @@ export const signatureTreatments: SignatureTreatment[] = [
   },
   {
     slug: "the-glass-skin-reset",
+    categorySlug: "skin",
     category: "Skin rejuvenation",
     name: "The Glass Skin Reset",
     subtitle: "Advanced Skin Rejuvenation",
@@ -119,6 +123,7 @@ export const signatureTreatments: SignatureTreatment[] = [
   },
   {
     slug: "the-smile-transformation",
+    categorySlug: "dental",
     category: "Cosmetic dentistry",
     name: "The Smile Transformation",
     subtitle: "Personalised Smile Design",
@@ -149,6 +154,7 @@ export const signatureTreatments: SignatureTreatment[] = [
   },
   {
     slug: "the-hair-regrowth-protocol",
+    categorySlug: "hair",
     category: "Hair restoration",
     name: "The Hair Regrowth Protocol",
     subtitle: "Hair Loss & Regrowth Treatments",
@@ -178,6 +184,10 @@ export const signatureTreatments: SignatureTreatment[] = [
     bookingService: "hair-prp",
   },
 ];
+
+export function getSignatureTreatmentForCategory(categorySlug: string) {
+  return signatureTreatments.find((t) => t.categorySlug === categorySlug) ?? null;
+}
 
 export function getSignatureTreatment(slug: string) {
   return signatureTreatments.find((t) => t.slug === slug) ?? null;
