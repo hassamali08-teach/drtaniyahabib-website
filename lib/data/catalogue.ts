@@ -75,10 +75,10 @@ export const catalogue: CatalogueCategory[] = [
   {
     name: "Skin",
     slug: "skin",
-    tagline: "Glow · Clarify · Renew",
+    tagline: "Brighten · Glow · Renew",
     description:
       "Facials, peels and regenerative treatments chosen for your skin type rather than a fixed menu.",
-    groups: [{ name: "Skin & Facial", tagline: "Glow · Clarify · Renew" }],
+    groups: [{ name: "Skin & Facial", tagline: "Brighten · Glow · Renew" }],
     services: [
       { name: "Signature Hydrafacial", slug: "signature-hydrafacial", price: 15000, group: "Skin & Facial", description: "Cleansing, exfoliation and hydration in one session." },
       { name: "Advanced Hydrafacial", slug: "advanced-hydrafacial", price: 20000, group: "Skin & Facial", description: "A deeper hydrafacial with targeted boosters." },
@@ -111,7 +111,7 @@ export const catalogue: CatalogueCategory[] = [
   {
     name: "Body & Wellness",
     slug: "body",
-    tagline: "Slim · Glow · Revive",
+    tagline: "Sculpt · Slim · Tighten",
     description:
       "Body contouring, intravenous therapies and wellness treatments.",
     services: [
@@ -129,7 +129,7 @@ export const catalogue: CatalogueCategory[] = [
   {
     name: "Brows & Lashes",
     slug: "brows-lashes",
-    tagline: "Shape · Define",
+    tagline: "Shape · Lift · Define",
     description: "Brow and lash shaping treatments.",
     services: [
       { name: "Brow Lamination", slug: "brow-lamination", price: 10000, description: "Sets the brow hairs into a fuller, brushed-up shape." },
@@ -164,7 +164,7 @@ export const catalogue: CatalogueCategory[] = [
   {
     name: "Hair Restoration",
     slug: "hair",
-    tagline: "Repair · Strengthen · Regrow",
+    tagline: "Regrow · Restore · Strengthen",
     description: "Treatments for thinning hair and scalp health.",
     services: [
       { name: "Hair Exosomes", slug: "hair-exosomes", price: 70000, description: "Exosome therapy to stimulate follicles and thicken growth." },
